@@ -10,7 +10,7 @@
    <string name="PLG_WC_DESCRIPTION">Erstellt Briefe und Serienbriefe aus Word-Vorlagen.</string>
    <string name="PLG_WC_RESTRICT_ROLES">Zugriff auf ausgewählte Rollen beschränken</string>
    <string name="PLG_WC_ROLES">Zugelassene Rollen</string>
-   <string name="PLG_WC_ROLES_DESC">Rollennamen durch Kommas trennen.</string>
+   <string name="PLG_WC_ROLES_DESC">Wähle die Rollen, die das Plugin bei aktiver Rollenbeschränkung verwenden dürfen.</string>
    <string name="PLG_WC_SORT_FIELD">Profilfeld für die numerische Druckreihenfolge</string>
    <string name="PLG_WC_NO_RECIPIENTS">Die ausgewählte Rolle hat für diesen Mitgliedsstatus keine Empfänger.</string>
    <string name="PLG_WC_DOCUMENT_ERROR">Das Word-Dokument konnte nicht erstellt werden. Prüfe die ausgewählte DOCX-Vorlage.</string>

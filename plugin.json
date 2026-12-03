@@ -21,9 +21,7 @@
         },
         "written_communication_roles": {
             "type": "array",
-            "default": [
-                "Administrator"
-            ],
+            "default": [],
             "label": "PLG_WC_ROLES",
             "description": "PLG_WC_ROLES_DESC"
         },

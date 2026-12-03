@@ -5,6 +5,7 @@ namespace AdmidioPlugin\WrittenCommunication\Service;
 use Admidio\Infrastructure\Database;
 use Admidio\Organizations\Entity\Organization;
 use AdmidioPlugin\WrittenCommunication\Correspondence;
+use AdmidioPlugin\WrittenCommunication\RoleSelection;
 
 final class UpdateStepsCode
 {
@@ -23,7 +24,8 @@ final class UpdateStepsCode
         $legacy = Correspondence::legacySettings();
         $defaults = array(
             'restrict_roles' => isset($legacy['plg_wc_roleAccess']) ? (int)(bool)$legacy['plg_wc_roleAccess'] : null,
-            'roles' => isset($legacy['plg_wc_roleArray']) ? array_values((array)$legacy['plg_wc_roleArray']) : null,
+            'roles' => isset($legacy['plg_wc_roleArray']) ? array_values((array)$legacy['plg_wc_roleArray'])
+                : (!empty($legacy['plg_wc_roleAccess']) ? array('Administrator') : null),
             'sort_field' => $legacy['plg_wc_printingSequenceFieldName'] ?? null
         );
 
@@ -42,6 +44,24 @@ final class UpdateStepsCode
             if ($values !== array()) {
                 $settings->setMulti($values);
             }
+        }
+        $gSettingsManager?->resetAll();
+    }
+
+    public static function migrateRoleIds(): void
+    {
+        global $gSettingsManager;
+
+        $organizations = self::$db->queryPrepared('SELECT org_id FROM ' . TBL_ORGANIZATIONS)->fetchAll(\PDO::FETCH_COLUMN);
+        foreach ($organizations as $organizationId) {
+            $organization = new Organization(self::$db, (int)$organizationId);
+            $settings = $organization->getSettingsManager();
+            if (!$settings->has(RoleSelection::SETTING)) {
+                continue;
+            }
+
+            $roles = RoleSelection::resolve(explode(',', $settings->getString(RoleSelection::SETTING)), RoleSelection::available(self::$db, (int)$organizationId));
+            $settings->set(RoleSelection::SETTING, array_column($roles, 'rol_id'));
         }
         $gSettingsManager?->resetAll();
     }

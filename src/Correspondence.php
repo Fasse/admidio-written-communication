@@ -18,7 +18,7 @@ final class Correspondence
 
     public static function requireAccess(): Plugin
     {
-        global $gValidLogin;
+        global $gCurrentOrgId, $gCurrentUser, $gDb, $gValidLogin;
 
         $plugin = PluginRegistry::get(self::ID);
         if (!$gValidLogin || $plugin === null || !PluginRegistry::isEnabled(self::ID)) {
@@ -29,8 +29,10 @@ final class Correspondence
         if (!$settings['written_communication_restrict_roles']) {
             return $plugin;
         }
-        foreach ($settings['written_communication_roles'] as $name) {
-            if ($name !== '' && hasRole(trim($name))) {
+        $selection = $settings[RoleSelection::SETTING];
+        if ($selection !== array()) {
+            $roles = RoleSelection::resolve($selection, RoleSelection::available($gDb, $gCurrentOrgId));
+            if (array_intersect(array_column($roles, 'rol_id'), $gCurrentUser->getRoleMemberships()) !== array()) {
                 return $plugin;
             }
         }

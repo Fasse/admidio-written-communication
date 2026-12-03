@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <update>
     <step id="10">UpdateStepsCode::importLegacySettings</step>
+    <step id="20">UpdateStepsCode::migrateRoleIds</step>
     <step>stop</step>
 </update>

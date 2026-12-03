@@ -10,7 +10,7 @@
    <string name="PLG_WC_DESCRIPTION">Create letters and form letters from Word templates.</string>
    <string name="PLG_WC_RESTRICT_ROLES">Restrict access to selected roles</string>
    <string name="PLG_WC_ROLES">Allowed roles</string>
-   <string name="PLG_WC_ROLES_DESC">Enter the role names separated by commas.</string>
+   <string name="PLG_WC_ROLES_DESC">Select the roles allowed to use the plugin when role restrictions are enabled.</string>
    <string name="PLG_WC_SORT_FIELD">Profile field for numeric printing order</string>
    <string name="PLG_WC_NO_RECIPIENTS">The selected role has no recipients for this membership status.</string>
    <string name="PLG_WC_DOCUMENT_ERROR">The Word document could not be created. Check the selected DOCX template.</string>
