@@ -1,0 +1,15 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    uses: Admidio/admidio/.github/workflows/plugin-release.yml@master
+    with:
+      plugin-id: written-communication
+      draft: true
