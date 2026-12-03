@@ -1,0 +1,170 @@
+<?php
+
+namespace AdmidioPlugin\WrittenCommunication;
+
+use Admidio\Documents\Entity\Folder;
+use Admidio\Infrastructure\Exception;
+use Admidio\Infrastructure\Language;
+use Admidio\Infrastructure\Plugins\LegacyConfig;
+use Admidio\Infrastructure\Plugins\Plugin;
+use Admidio\Infrastructure\Plugins\PluginRegistry;
+use Admidio\Roles\Entity\Membership;
+use Admidio\Users\Entity\User;
+
+final class Correspondence
+{
+    public const ID = 'written-communication';
+    public const PREVIOUS_ID = 'written_communications';
+
+    public static function requireAccess(): Plugin
+    {
+        global $gValidLogin;
+
+        $plugin = PluginRegistry::get(self::ID);
+        if (!$gValidLogin || $plugin === null || !PluginRegistry::isEnabled(self::ID)) {
+            throw new Exception('SYS_NO_RIGHTS');
+        }
+
+        $settings = $plugin->getSettingValues();
+        if (!$settings['written_communication_restrict_roles']) {
+            return $plugin;
+        }
+        foreach ($settings['written_communication_roles'] as $name) {
+            if ($name !== '' && hasRole(trim($name))) {
+                return $plugin;
+            }
+        }
+        throw new Exception('SYS_NO_RIGHTS');
+    }
+
+    /** Available template IDs and their absolute paths. */
+    public static function templates(Plugin $plugin): array
+    {
+        global $gDb, $gCurrentOrgId;
+
+        $folder = $gDb->queryPrepared(
+            'SELECT child.fol_uuid
+               FROM ' . TBL_FOLDERS . ' child
+         INNER JOIN ' . TBL_FOLDERS . ' root ON root.fol_id = child.fol_fol_id_parent
+              WHERE root.fol_fol_id_parent IS NULL AND root.fol_org_id = ? AND child.fol_name = ?
+                AND root.fol_type = ? AND child.fol_type = ? AND child.fol_org_id = ?',
+            array($gCurrentOrgId, 'MSWord_Templates', 'DOCUMENTS', 'DOCUMENTS', $gCurrentOrgId)
+        )->fetchColumn();
+
+        $templates = array();
+        if ($folder !== false) {
+            $directory = new Folder($gDb);
+            $directory->getFolderForDownload($folder);
+            foreach ($directory->getFilesWithProperties() as $file) {
+                if ($file['fil_exists'] && strtolower(pathinfo($file['fil_name'], PATHINFO_EXTENSION)) === 'docx') {
+                    $templates[hash('sha256', $file['fil_name'])] = $directory->getFullFolderPath() . '/' . $file['fil_name'];
+                }
+            }
+        } else {
+            foreach (glob($plugin->path . '/docx-templates/*.docx') ?: array() as $path) {
+                $templates[hash('sha256', basename($path))] = $path;
+            }
+        }
+        return $templates;
+    }
+
+    public static function roles(bool $active): array
+    {
+        global $gDb, $gCurrentOrgId, $gCurrentUser;
+
+        $roles = array();
+        $rows = $gDb->queryPrepared(
+            'SELECT rol_id, rol_name, cat_name
+               FROM ' . TBL_ROLES . '
+         INNER JOIN ' . TBL_CATEGORIES . ' ON cat_id = rol_cat_id
+              WHERE (cat_org_id = ? OR cat_org_id IS NULL) AND rol_valid = ' . ($active ? 'true' : 'false') . '
+           ORDER BY cat_sequence, rol_name',
+            array($gCurrentOrgId)
+        );
+        while ($role = $rows->fetch()) {
+            $id = (int)$role['rol_id'];
+            if ($gCurrentUser->hasRightViewRole($id) && $gCurrentUser->hasRightViewProfiles($id)) {
+                $categoryName = Language::translateIfTranslationStrId($role['cat_name']);
+                $roleName = Language::translateIfTranslationStrId($role['rol_name']);
+                $roles[$id] = html_entity_decode($categoryName . ' – ' . $roleName, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            }
+        }
+        return $roles;
+    }
+
+    public static function profileValue(User $user, string $field): string
+    {
+        global $gCurrentUser, $gProfileFields;
+
+        if (!$gProfileFields->getProperty($field, 'usf_id') || !$gCurrentUser->allowedViewProfileField($user, $field)) {
+            return '';
+        }
+        return htmlspecialchars_decode((string)$user->getValue($field), ENT_QUOTES | ENT_HTML5);
+    }
+
+    /** @return list<array<string,string>> */
+    public static function recipients(int $role, int $status, bool $activeRole, array $fields, string $sortField): array
+    {
+        global $gDb, $gProfileFields, $gCurrentUser;
+
+        if (!isset(self::roles($activeRole)[$role])) {
+            throw new Exception('SYS_NO_RIGHTS');
+        }
+        if ($status !== 0 && !$gCurrentUser->hasRightViewFormerRolesMembers($role)) {
+            throw new Exception('SYS_NO_RIGHTS');
+        }
+        $active = Membership::getSqlValidCondition();
+        [$condition, $params] = match ($status) {
+            0 => array($active['sql'], $active['params']),
+            1 => array('mem_end <= ?', array(DATE_NOW)),
+            2 => array('mem_begin <= ?', array(DATE_NOW)),
+            default => throw new Exception('SYS_INVALID_PAGE_VIEW')
+        };
+        $rows = $gDb->queryPrepared(
+            'SELECT DISTINCT usr_id
+               FROM ' . TBL_MEMBERS . '
+         INNER JOIN ' . TBL_USERS . ' ON usr_id = mem_usr_id
+              WHERE mem_rol_id = ? AND usr_valid = true AND ' . $condition,
+            array($role, ...$params)
+        );
+
+        $recipients = array();
+        while ($row = $rows->fetch()) {
+            $user = new User($gDb, $gProfileFields, (int)$row['usr_id']);
+            $firstName = self::profileValue($user, 'FIRST_NAME');
+            $lastName = self::profileValue($user, 'LAST_NAME');
+            $values = array(
+                'Recipient_Organization' => '',
+                'Recipient_Name' => trim($firstName . ' ' . $lastName),
+                'Recipient_Street' => self::profileValue($user, 'STREET'),
+                'Recipient_Postcode' => self::profileValue($user, 'POSTCODE'),
+                'Recipient_City' => self::profileValue($user, 'CITY')
+            );
+            foreach ($fields as $placeholder => $field) {
+                $values[$placeholder] = self::profileValue($user, strtoupper($field));
+            }
+            $sequence = $sortField === '' ? '' : self::profileValue($user, strtoupper($sortField));
+            $recipients[] = array('order' => array((float)$sequence, $lastName, $firstName), 'values' => $values);
+        }
+        if ($recipients === array()) {
+            throw new Exception('PLG_WC_NO_RECIPIENTS');
+        }
+        usort($recipients, static fn (array $a, array $b): int => $a['order'] <=> $b['order']);
+        return array_column($recipients, 'values');
+    }
+
+    public static function legacySettings(): array
+    {
+        return array_replace(LegacyConfig::read(self::PREVIOUS_ID), LegacyConfig::read(self::ID));
+    }
+
+    /** The optional maps stay in the local configuration because their text can exceed a preference's length. */
+    public static function placeholderSettings(): array
+    {
+        $legacy = self::legacySettings();
+        return array(
+            (array)($legacy['plg_wc_arrCustomProfileFields'] ?? array()),
+            (array)($legacy['plg_wc_arrCustomText'] ?? array())
+        );
+    }
+}

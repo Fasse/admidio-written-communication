@@ -1,0 +1,48 @@
+<?php
+
+namespace AdmidioPlugin\WrittenCommunication\Service;
+
+use Admidio\Infrastructure\Database;
+use Admidio\Organizations\Entity\Organization;
+use AdmidioPlugin\WrittenCommunication\Correspondence;
+
+final class UpdateStepsCode
+{
+    private static Database $db;
+
+    public static function setDatabase(Database $database): void
+    {
+        self::$db = $database;
+    }
+
+    public static function importLegacySettings(): void
+    {
+        global $gSettingsManager;
+
+        // Keep the carried file available for the custom placeholder maps.
+        $legacy = Correspondence::legacySettings();
+        $defaults = array(
+            'restrict_roles' => isset($legacy['plg_wc_roleAccess']) ? (int)(bool)$legacy['plg_wc_roleAccess'] : null,
+            'roles' => isset($legacy['plg_wc_roleArray']) ? array_values((array)$legacy['plg_wc_roleArray']) : null,
+            'sort_field' => $legacy['plg_wc_printingSequenceFieldName'] ?? null
+        );
+
+        $organizations = self::$db->queryPrepared('SELECT org_id FROM ' . TBL_ORGANIZATIONS)->fetchAll(\PDO::FETCH_COLUMN);
+        foreach ($organizations as $organizationId) {
+            $organization = new Organization(self::$db, (int)$organizationId);
+            $settings = $organization->getSettingsManager();
+            $values = array();
+            foreach ($defaults as $suffix => $default) {
+                $previousName = Correspondence::PREVIOUS_ID . '_' . $suffix;
+                $value = $settings->has($previousName) ? $settings->getString($previousName) : $default;
+                if ($value !== null) {
+                    $values['written_communication_' . $suffix] = is_array($value) ? $value : (string)$value;
+                }
+            }
+            if ($values !== array()) {
+                $settings->setMulti($values);
+            }
+        }
+        $gSettingsManager?->resetAll();
+    }
+}

@@ -1,0 +1,84 @@
+<?php
+
+use Admidio\Infrastructure\Exception;
+use AdmidioPlugin\WrittenCommunication\Correspondence;
+use AdmidioPlugin\WrittenCommunication\LetterDocument;
+
+try {
+    require_once(__DIR__ . '/../../../system/common.php');
+    require_once(ADMIDIO_PATH . FOLDER_SYSTEM . '/login_valid.php');
+
+    $plugin = Correspondence::requireAccess();
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !isset($_POST['adm_csrf_token'])) {
+        throw new Exception('SYS_INVALID_PAGE_VIEW');
+    }
+    foreach ($_POST as $value) {
+        if (!is_string($value)) {
+            throw new Exception('SYS_INVALID_PAGE_VIEW');
+        }
+    }
+    $form = $gCurrentSession->getFormObject($_POST['adm_csrf_token']);
+    $values = $form->validate($_POST);
+    $templates = Correspondence::templates($plugin);
+    $template = $templates[$values['plg_wc_template']] ?? null;
+    if ($template === null) {
+        throw new Exception('SYS_FILE_NOT_EXIST');
+    }
+
+    $address = static function (string $prefix) use ($values): array {
+        $address = array();
+        foreach (array('Organization', 'Name', 'Street', 'Postcode', 'City') as $field) {
+            $address[$prefix . '_' . $field] = $values['plg_wc_' . strtolower($prefix . '_' . $field)] ?? '';
+        }
+        return $address;
+    };
+
+    $settings = $plugin->getSettingValues();
+    [$profileFields, $common] = Correspondence::placeholderSettings();
+    $sender = $address('Sender');
+    if ($values['sender_user']) {
+        $sender = array(
+            'Sender_Organization' => htmlspecialchars_decode((string)$gCurrentOrganization->getValue('org_longname'), ENT_QUOTES | ENT_HTML5),
+            'Sender_Name' => htmlspecialchars_decode((string)$gCurrentUser->getValue('FIRST_NAME'), ENT_QUOTES | ENT_HTML5) . ' ' . htmlspecialchars_decode((string)$gCurrentUser->getValue('LAST_NAME'), ENT_QUOTES | ENT_HTML5),
+            'Sender_Street' => htmlspecialchars_decode((string)$gCurrentUser->getValue('STREET'), ENT_QUOTES | ENT_HTML5),
+            'Sender_Postcode' => htmlspecialchars_decode((string)$gCurrentUser->getValue('POSTCODE'), ENT_QUOTES | ENT_HTML5),
+            'Sender_City' => htmlspecialchars_decode((string)$gCurrentUser->getValue('CITY'), ENT_QUOTES | ENT_HTML5)
+        );
+    }
+
+    if ($values['recipient_mode']) {
+        $recipients = array($address('Recipient'));
+    } else {
+        $role = (int)($values['role_select'] ?? 0);
+        if ($role <= 0) {
+            throw new Exception('SYS_FIELD_EMPTY', array($gL10n->get('SYS_ROLE')));
+        }
+        $activeRole = admFuncVariableIsValid($_GET, 'active_role', 'bool', array('defaultValue' => true));
+        $recipients = Correspondence::recipients(
+            $role,
+            (int)($values['show_members'] ?? 0),
+            $activeRole,
+            $profileFields,
+            $settings['written_communication_sort_field']
+        );
+    }
+
+    $date = new DateTimeImmutable(DATE_NOW);
+    $common = $sender + array(
+        'Sender_Address' => $sender['Sender_Street'],
+        'Subject' => $values['plg_wc_subject'] ?? '',
+        'LetterDate' => $date->format($gSettingsManager->getString('system_date'))
+    ) + $common;
+
+    $output = LetterDocument::create($template, $values['plugin_CKEditor'] ?? '', $common, $recipients);
+    try {
+        $filename = $gL10n->get('PLG_WC_FILENAME') . '_' . $date->format('Y-m-d') . '.docx';
+        header('Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+        header("Content-Disposition: attachment; filename*=UTF-8''" . rawurlencode($filename));
+        readfile($output);
+    } finally {
+        unlink($output);
+    }
+} catch (Throwable $e) {
+    handleException($e);
+}

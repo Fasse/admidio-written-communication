@@ -1,0 +1,36 @@
+{
+    "id": "written-communication",
+    "name": "PLG_WC_CREATE_WRITTEN_COMMUNICATIONS",
+    "description": "PLG_WC_DESCRIPTION",
+    "version": "5.0.0",
+    "author": "Thomas-RCV",
+    "url": "https://www.admidio.org",
+    "icon": "bi-file-earmark-word",
+    "requires": {
+        "admidio": ">=6.0",
+        "php": ">=8.2"
+    },
+    "autoload": {
+        "AdmidioPlugin\\WrittenCommunication\\": "src/"
+    },
+    "settings": {
+        "written_communication_restrict_roles": {
+            "type": "boolean",
+            "default": false,
+            "label": "PLG_WC_RESTRICT_ROLES"
+        },
+        "written_communication_roles": {
+            "type": "array",
+            "default": [
+                "Administrator"
+            ],
+            "label": "PLG_WC_ROLES",
+            "description": "PLG_WC_ROLES_DESC"
+        },
+        "written_communication_sort_field": {
+            "type": "string",
+            "default": "",
+            "label": "PLG_WC_SORT_FIELD"
+        }
+    }
+}
