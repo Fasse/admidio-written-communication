@@ -39,6 +39,6 @@ zip -qr "$package_dir/written-communication-5.0.0.zip" \
     -x '*/.DS_Store' '*/~$*.docx'
 ```
 
-Admidio's built-in ZIP builder omits `vendor/`. The installer extracts the Composer dependencies from the ZIP built above, so the installation does not require Composer on the web server. The old libraries under `classes/` are no longer loaded and are left out of the package.
+Admidio's built-in ZIP builder omits `vendor/`. The installer extracts the Composer dependencies from the ZIP built above, so the installation does not require Composer on the web server.
 
 PHPWord 1.4 is licensed under LGPL-3.0-only. Confirm the licensing of the combined package with the maintainers before distributing it.
