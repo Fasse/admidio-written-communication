@@ -6,6 +6,8 @@ Create individual letters and form letters in Word format from DOCX templates.
 
 Requires Admidio 6 and PHP 8.2 or newer. Upload the plugin ZIP in the Admidio plugin manager, or copy the `written-communication` directory into `plugins/` and install it from the list of available plugins. Enable it for the organization. The manager adds the page to **Extensions** and provides the plugin settings.
 
+Open the letter form from **Extensions** or at `plugins/written-communication/modules/index.php`. The form submits to `modules/download.php` through the plugin URL provided by Admidio. Update any bookmarks or custom menu entries pointing to the former PHP files in the plugin root.
+
 ## Settings and upgrade
 
 The plugin manager controls role restrictions and the optional numeric printing order. Enter the allowed role names separated by commas and enable the restriction to apply them. Enter the internal name of a numeric profile field to sort form letters by its value, followed by last name and first name. Form letters use the current user's role, former membership and profile field permissions.
@@ -35,7 +37,6 @@ package_dir=$(mktemp -d)
 zip -qr "$package_dir/written-communication-5.0.0.zip" \
     plugin.json plugin.php composer.json composer.lock LICENSE README.md \
     config_sample.php db_scripts docx-templates languages modules src templates vendor \
-    index.php written_communications.php written_communications_functions.php \
     -x '*/.DS_Store' '*/~$*.docx'
 ```
 
