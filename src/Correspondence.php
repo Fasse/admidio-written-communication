@@ -56,13 +56,17 @@ final class Correspondence
             $directory = new Folder($gDb);
             $directory->getFolderForDownload($folder);
             foreach ($directory->getFilesWithProperties() as $file) {
-                if ($file['fil_exists'] && strtolower(pathinfo($file['fil_name'], PATHINFO_EXTENSION)) === 'docx') {
+                if ($file['fil_exists'] && !str_starts_with($file['fil_name'], '~$')
+                    && strtolower(pathinfo($file['fil_name'], PATHINFO_EXTENSION)) === 'docx') {
                     $templates[hash('sha256', $file['fil_name'])] = $directory->getFullFolderPath() . '/' . $file['fil_name'];
                 }
             }
         } else {
             foreach (glob($plugin->path . '/docx-templates/*.docx') ?: array() as $path) {
-                $templates[hash('sha256', basename($path))] = $path;
+                $filename = basename($path);
+                if (!str_starts_with($filename, '~$')) {
+                    $templates[hash('sha256', $filename)] = $path;
+                }
             }
         }
         return $templates;
@@ -163,7 +167,7 @@ final class Correspondence
     {
         $legacy = self::legacySettings();
         return array(
-            (array)($legacy['plg_wc_arrCustomProfileFields'] ?? array()),
+            (array)($legacy['plg_wc_arrCustomProfileFields'] ?? array()) + array('UserEmail' => 'EMAIL'),
             (array)($legacy['plg_wc_arrCustomText'] ?? array())
         );
     }

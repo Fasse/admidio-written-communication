@@ -6,9 +6,12 @@ use Admidio\Infrastructure\Exception;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
-use PHPWord;
-use PHPWord_IOFactory;
-use simple_html_dom;
+use HTMLPurifier;
+use HTMLPurifier_Config;
+use PhpOffice\PhpWord\IOFactory;
+use PhpOffice\PhpWord\PhpWord;
+use PhpOffice\PhpWord\Settings;
+use PhpOffice\PhpWord\Shared\Html;
 use Throwable;
 use ZipArchive;
 
@@ -19,14 +22,7 @@ final class LetterDocument
     /** Builds a download in a private temporary file. The caller removes it after streaming it. */
     public static function create(string $template, string $html, array $common, array $recipients): string
     {
-        // The bundled converter emits PHP deprecation notices on newer PHP versions.
-        $errorReporting = error_reporting();
-        error_reporting($errorReporting & ~E_DEPRECATED);
-        try {
-            $message = self::convertMessage($html);
-        } finally {
-            error_reporting($errorReporting);
-        }
+        [$message, $numbering] = self::convertMessage($html);
         $output = self::temporaryFile();
         try {
             if (!copy($template, $output)) {
@@ -37,8 +33,10 @@ final class LetterDocument
                 throw new Exception('PLG_WC_DOCUMENT_ERROR');
             }
             try {
+                $listIds = $numbering === false ? array()
+                    : DocumentNumbering::merge($archive, $message, self::parse($numbering), count($recipients));
                 $xml = $archive->getFromName('word/document.xml');
-                if ($xml === false || !$archive->addFromString('word/document.xml', self::merge($xml, $message, $common, $recipients))) {
+                if ($xml === false || !$archive->addFromString('word/document.xml', self::merge($xml, $message, $common, $recipients, $listIds))) {
                     throw new Exception('PLG_WC_DOCUMENT_ERROR');
                 }
             } finally {
@@ -79,56 +77,46 @@ final class LetterDocument
         return $xpath;
     }
 
-    private static function convertMessage(string $html): DOMDocument
+    /** @return array{DOMDocument, string|false} */
+    private static function convertMessage(string $html): array
     {
-        $classes = dirname(__DIR__) . '/classes/';
-        require_once $classes . 'PHPWord.php';
-        require_once $classes . 'simplehtmldom/simple_html_dom.php';
-        require_once $classes . 'htmltodocx_converter/h2d_htmlconverter.php';
-        require_once $classes . 'styles.inc';
-
-        $word = new PHPWord();
-        $section = $word->createSection();
-        $styles = readStyleArray();
-        // The text editor accepts formatted text. Media cannot be fetched by the converter.
-        $html = strip_tags($html, '<p><div><span><br><b><strong><i><em><u><s><ul><ol><li><table><tr><td><th><h1><h2><h3>');
-        $html = preg_replace_callback('/<span style="color:\s*#([0-9a-f]{6});?">/i', static function (array $match) use (&$styles): string {
-            $class = 'color-' . $match[1];
-            $styles['classes'][$class] = array('color' => strtoupper($match[1]));
-            return '<span class="' . $class . '">';
-        }, $html);
-
-        $dom = new simple_html_dom();
-        $dom->load('<body>' . $html . '</body>');
-        $state = array(
-            'phpwordObject' => &$word,
-            'current_style' => array('size' => '11'),
-            'parents' => array('body'),
-            'list_depth' => 0,
-            'context' => 'section',
-            'pseudo_list' => true,
-            'pseudo_list_indicator_font_name' => 'Wingdings',
-            'pseudo_list_indicator_font_size' => '7',
-            'pseudo_list_indicator_character' => 'l ',
-            'table_allowed' => true,
-            'treat_div_as_paragraph' => true,
-            'style_sheet' => $styles
-        );
-        try {
-            htmltodocx_insert_html($section, $dom->find('body', 0)->nodes ?? array(), $state);
-        } finally {
-            $dom->clear();
+        $autoload = dirname(__DIR__) . '/vendor/autoload.php';
+        if (!is_file($autoload)) {
+            throw new Exception('PLG_WC_DEPENDENCIES_MISSING');
         }
+        require_once $autoload;
+
+        // Restrict editor content to text formatting. PHPWord must never resolve media or links.
+        $config = HTMLPurifier_Config::createDefault();
+        $config->set('HTML.Allowed', 'p[style],div[style],span[style],br,b,strong,i,em,u,s,ul,ol,li,'
+            . 'table,thead,tbody,tfoot,tr,td[colspan|rowspan],th[colspan|rowspan],h1,h2,h3');
+        $config->set('CSS.AllowedProperties', array('color', 'background-color', 'text-align', 'font-weight',
+            'font-style', 'text-decoration'));
+        $config->set('Cache.DefinitionImpl', null);
+        $html = (new HTMLPurifier($config))->purify($html);
+
+        $word = new PhpWord();
+        $section = $word->addSection();
+        Html::addHtml($section, $html, false, false);
 
         $temporary = self::temporaryFile();
         try {
-            PHPWord_IOFactory::createWriter($word, 'Word2007')->save($temporary);
+            $escaping = Settings::isOutputEscapingEnabled();
+            Settings::setOutputEscapingEnabled(true);
+            try {
+                IOFactory::createWriter($word, 'Word2007')->save($temporary);
+            } finally {
+                Settings::setOutputEscapingEnabled($escaping);
+            }
             $archive = new ZipArchive();
             if ($archive->open($temporary) !== true) {
                 throw new Exception('PLG_WC_DOCUMENT_ERROR');
             }
             try {
-                return self::parse((string)$archive->getFromName('word/document.xml'));
+                return array(
+                    self::parse((string)$archive->getFromName('word/document.xml')),
+                    $archive->getFromName('word/numbering.xml')
+                );
             } finally {
                 $archive->close();
             }
@@ -137,7 +125,7 @@ final class LetterDocument
         }
     }
 
-    private static function merge(string $xml, DOMDocument $message, array $common, array $recipients): string
+    private static function merge(string $xml, DOMDocument $message, array $common, array $recipients, array $listIds): string
     {
         // Word can distribute a placeholder across several text runs in the same paragraph.
         $xml = preg_replace_callback('/\$((?:<[^>]+>)*\{)(?:(?!<\/w:p>).)*?\}/s',
@@ -175,7 +163,12 @@ final class LetterDocument
             if ($messageParts->length > 0) {
                 foreach ($xpath->query('.//w:p[normalize-space(.) = "${Communication}"]', $page) as $paragraph) {
                     foreach ($messageParts as $part) {
-                        $paragraph->parentNode->insertBefore($template->importNode($part, true), $paragraph);
+                        $copy = $template->importNode($part, true);
+                        foreach ($copy->getElementsByTagNameNS(self::WORD_NS, 'numId') as $numberId) {
+                            $oldId = $numberId->getAttributeNS(self::WORD_NS, 'val');
+                            $numberId->setAttributeNS(self::WORD_NS, 'w:val', (string)$listIds[$index][$oldId]);
+                        }
+                        $paragraph->parentNode->insertBefore($copy, $paragraph);
                     }
                     $paragraph->parentNode->removeChild($paragraph);
                 }

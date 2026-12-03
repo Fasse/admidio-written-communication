@@ -14,4 +14,5 @@
    <string name="PLG_WC_SORT_FIELD">Profile field for numeric printing order</string>
    <string name="PLG_WC_NO_RECIPIENTS">The selected role has no recipients for this membership status.</string>
    <string name="PLG_WC_DOCUMENT_ERROR">The Word document could not be created. Check the selected DOCX template.</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">The plugin dependencies are missing. Install them with Composer in the plugin directory.</string>
 </resources>

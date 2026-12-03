@@ -1,0 +1,15 @@
+{
+    "name": "admidio/written-communication",
+    "description": "Create letters from Word templates in Admidio.",
+    "type": "admidio-plugin",
+    "require": {
+        "php": ">=8.2",
+        "ext-xmlwriter": "*",
+        "phpoffice/phpword": "^1.4"
+    },
+    "config": {
+        "platform": {
+            "php": "8.2.0"
+        }
+    }
+}

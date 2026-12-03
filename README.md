@@ -18,4 +18,27 @@ Custom profile and text placeholders remain in the local PHP configuration. When
 
 Use the supplied DOCX examples in `docx-templates/`, or create a folder named `MSWord_Templates` directly under the organization's **Documents & Files** root and upload your DOCX templates there. When that folder exists, it supplies the templates according to its folder and file permissions.
 
-Copy the required placeholders from one of the demo templates. Put `${Communication}` in its own paragraph for formatted text. Placeholders such as `${UserEmail}` can be linked to internal profile field names in the local configuration. Text placeholders can be used for reusable content such as a closing line.
+Copy the required placeholders from one of the demo templates. Put `${Communication}` in its own paragraph for formatted text. `${UserEmail}` uses the recipient’s visible `EMAIL` profile field when generating letters for role members. Manually entered recipients have no linked profile. The local configuration can override the mapping or add other profile-field placeholders. Text placeholders can be used for reusable content such as a closing line.
+
+## Composer dependencies and local ZIP builds
+
+The plugin uses PHPWord from its own Composer lock file. For a source checkout, run this inside the plugin directory before generating documents:
+
+```sh
+composer install --no-dev --prefer-dist --optimize-autoloader
+```
+
+For a local installation test, build the ZIP from the plugin directory after installing those dependencies. Use a new output file so the archive cannot retain files from an earlier build:
+
+```sh
+package_dir=$(mktemp -d)
+zip -qr "$package_dir/written-communication-5.0.0.zip" \
+    plugin.json plugin.php composer.json composer.lock LICENSE README.md \
+    config_sample.php db_scripts docx-templates languages modules src templates vendor \
+    index.php written_communications.php written_communications_functions.php \
+    -x '*/.DS_Store' '*/~$*.docx'
+```
+
+Admidio's built-in ZIP builder omits `vendor/`. The installer extracts the Composer dependencies from the ZIP built above, so the installation does not require Composer on the web server. The old libraries under `classes/` are no longer loaded and are left out of the package.
+
+PHPWord 1.4 is licensed under LGPL-3.0-only. Confirm the licensing of the combined package with the maintainers before distributing it.
