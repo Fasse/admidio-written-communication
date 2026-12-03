@@ -49,7 +49,7 @@
         <div class="card-header">{$l10n->get('SYS_TEXT')}</div>
         <div class="card-body">
             {include 'sys-template-parts/form.input.tpl' data=$elements['plg_wc_subject']}
-            {include 'sys-template-parts/form.editor.tpl' data=$elements['plugin_CKEditor']}
+            {include 'sys-template-parts/form.editor.tpl' data=$elements['plg_wc_editor']}
         </div>
     </div>
     {include 'sys-template-parts/form.button.tpl' data=$elements['adm_button_send']}

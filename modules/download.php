@@ -18,7 +18,16 @@ try {
         }
     }
     $form = $gCurrentSession->getFormObject($_POST['adm_csrf_token']);
-    $values = $form->validate($_POST);
+    $submitted = $_POST;
+    if (isset($submitted['plg_wc_editor'])) {
+        // The global request sanitizer strips markup before the form can purify this editor field.
+        $editorHtml = filter_input(INPUT_POST, 'plg_wc_editor', FILTER_UNSAFE_RAW, FILTER_REQUIRE_SCALAR);
+        if (!is_string($editorHtml)) {
+            throw new Exception('SYS_INVALID_PAGE_VIEW');
+        }
+        $submitted['plg_wc_editor'] = $editorHtml;
+    }
+    $values = $form->validate($submitted);
     $templates = Correspondence::templates($plugin);
     $template = $templates[$values['plg_wc_template']] ?? null;
     if ($template === null) {
@@ -70,7 +79,7 @@ try {
         'LetterDate' => $date->format($gSettingsManager->getString('system_date'))
     ) + $common;
 
-    $output = LetterDocument::create($template, $values['plugin_CKEditor'] ?? '', $common, $recipients);
+    $output = LetterDocument::create($template, $values['plg_wc_editor'] ?? '', $common, $recipients);
     try {
         $filename = $gL10n->get('PLG_WC_FILENAME') . '_' . $date->format('Y-m-d') . '.docx';
         header('Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document');

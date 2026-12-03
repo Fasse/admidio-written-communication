@@ -8,10 +8,12 @@ use DOMElement;
 use DOMXPath;
 use HTMLPurifier;
 use HTMLPurifier_Config;
+use PhpOffice\PhpWord\Element\TextRun;
 use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\Settings;
 use PhpOffice\PhpWord\Shared\Html;
+use PhpOffice\PhpWord\Style\Paragraph;
 use Throwable;
 use ZipArchive;
 
@@ -91,13 +93,21 @@ final class LetterDocument
         $config->set('HTML.Allowed', 'p[style],div[style],span[style],br,b,strong,i,em,u,s,ul,ol,li,'
             . 'table,thead,tbody,tfoot,tr,td[colspan|rowspan],th[colspan|rowspan],h1,h2,h3');
         $config->set('CSS.AllowedProperties', array('color', 'background-color', 'text-align', 'font-weight',
-            'font-style', 'text-decoration'));
+            'font-style', 'font-size', 'text-decoration'));
         $config->set('Cache.DefinitionImpl', null);
         $html = (new HTMLPurifier($config))->purify($html);
 
         $word = new PhpWord();
         $section = $word->addSection();
         Html::addHtml($section, $html, false, false);
+
+        // Quill's consecutive paragraphs have no vertical margins. Set them explicitly for Word templates.
+        foreach ($section->getElements() as $element) {
+            if ($element instanceof TextRun && ($style = $element->getParagraphStyle()) instanceof Paragraph) {
+                $style->setSpaceBefore(0);
+                $style->setSpaceAfter(0);
+            }
+        }
 
         $temporary = self::temporaryFile();
         try {
@@ -114,7 +124,7 @@ final class LetterDocument
             }
             try {
                 return array(
-                    self::parse((string)$archive->getFromName('word/document.xml')),
+                    self::normalizeMessageBreaks(self::parse((string)$archive->getFromName('word/document.xml'))),
                     $archive->getFromName('word/numbering.xml')
                 );
             } finally {
@@ -123,6 +133,24 @@ final class LetterDocument
         } finally {
             unlink($temporary);
         }
+    }
+
+    private static function normalizeMessageBreaks(DOMDocument $message): DOMDocument
+    {
+        $xpath = self::xpath($message);
+        foreach ($xpath->query('//w:p/w:br') as $break) {
+            $paragraph = $break->parentNode;
+            if ($xpath->query('*[not(self::w:pPr)]', $paragraph)->length === 1) {
+                // Quill's <p><br></p> represents an empty paragraph with no additional break.
+                $paragraph->removeChild($break);
+            } else {
+                // PHPWord emits the break directly in the paragraph, but Word requires a run.
+                $run = $message->createElementNS(self::WORD_NS, 'w:r');
+                $paragraph->replaceChild($run, $break);
+                $run->appendChild($break);
+            }
+        }
+        return $message;
     }
 
     private static function merge(string $xml, DOMDocument $message, array $common, array $recipients, array $listIds): string
@@ -159,7 +187,8 @@ final class LetterDocument
             }
 
             $page = $letter->cloneNode(true);
-            $values = array('Recipient_Address' => $recipient['Recipient_Street'], 'Communication' => $messageText) + $recipient + $common;
+            $values = array('Recipient_Address' => $recipient['Recipient_Street'], 'Communication' => $messageText)
+                + $recipient + $common + array('Text_de' => '', 'Text_en' => '');
             if ($messageParts->length > 0) {
                 foreach ($xpath->query('.//w:p[normalize-space(.) = "${Communication}"]', $page) as $paragraph) {
                     foreach ($messageParts as $part) {

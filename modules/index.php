@@ -55,7 +55,7 @@ try {
     }
 
     $form->addInput('plg_wc_subject', $gL10n->get('SYS_SUBJECT'), '');
-    $form->addEditor('plugin_CKEditor', $gL10n->get('SYS_TEXT'), '', array('toolbar' => 'AdmidioNoMedia'));
+    $form->addEditor('plg_wc_editor', $gL10n->get('SYS_TEXT'), '', array('toolbar' => 'AdmidioNoMedia'));
     $form->addSubmitButton('adm_button_send', $gL10n->get('PLG_WC_DOWNLOAD_DOCUMENT'),
         array('icon' => 'bi-download'));
 
