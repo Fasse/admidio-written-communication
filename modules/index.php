@@ -30,11 +30,16 @@ try {
         $templates[$id] = SecurityUtils::encodeHTML(basename($path));
     }
     $form->addSelectBox('plg_wc_template', $gL10n->get('PLG_WC_CHOOSE_TEMPLATE'), $templates,
-        array('property' => FormPresenter::FIELD_REQUIRED));
+        array(
+            'property' => FormPresenter::FIELD_REQUIRED,
+            'helpTextId' => array('PLG_WC_CHOOSE_TEMPLATE_DESC',
+                array(SecurityUtils::encodeHTML(ltrim(Correspondence::sharedTemplateDirectory(), '/'))))
+        ));
     $form->addCheckbox('sender_user', $gL10n->get('PLG_WC_ADDRESS_USER'), true);
     $form->addCheckbox('recipient_mode', $gL10n->get('PLG_WC_INDIVIDUAL_RECIPIENT'));
     $roles = array_map(SecurityUtils::encodeHTML(...), Correspondence::roles($activeRole));
-    $form->addSelectBox('role_select', $gL10n->get('SYS_ROLE'), $roles);
+    $form->addSelectBox('role_select', $gL10n->get('SYS_ROLE'), $roles,
+        array('property' => FormPresenter::FIELD_REQUIRED, 'firstEntry' => $gL10n->get('SYS_PLEASE_CHOOSE')));
     $form->addSelectBox('show_members', $gL10n->get('SYS_CONFIGURATION'), array(
         $gL10n->get('SYS_ACTIVE_MEMBERS'),
         $gL10n->get('SYS_FORMER_MEMBERS'),
@@ -63,6 +68,8 @@ try {
         function updateAddressFields() {
             const manualRecipient = $("#recipient_mode").prop("checked");
             $("#plg_wc_recipient_role").toggle(!manualRecipient);
+            $("#role_select").prop("required", !manualRecipient);
+            $("#role_select_group").toggleClass("admidio-form-group-required", !manualRecipient);
             $("#plg_wc_recipient_manual").toggle(manualRecipient);
             $("#plg_wc_sender_manual").toggle(!$("#sender_user").prop("checked"));
         }

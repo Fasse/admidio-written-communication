@@ -3,6 +3,7 @@
    <string name="PLG_WC_ADDRESS_USER">Meine Absenderdaten übernehmen</string>
    <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Brief erstellen</string>
    <string name="PLG_WC_CHOOSE_TEMPLATE">Vorlage</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE_DESC">Gemeinsame Vorlagen können Sie in #VAR1# ablegen. Verwenden Sie für eine einzelne Organisation einen Unterordner mit ihrem Kürzel.</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">Dokument herunterladen</string>
    <string name="PLG_WC_FILENAME">Briefdokument</string>
    <string name="PLG_WC_SELECTION">Absender und Empfänger</string>

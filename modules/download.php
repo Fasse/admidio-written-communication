@@ -2,6 +2,7 @@
 
 use Admidio\Infrastructure\Exception;
 use Admidio\Infrastructure\Utils\FileSystemUtils;
+use Admidio\UI\Presenter\FormPresenter;
 use AdmidioPlugin\WrittenCommunication\Correspondence;
 use AdmidioPlugin\WrittenCommunication\LetterDocument;
 
@@ -27,6 +28,12 @@ try {
             throw new Exception('SYS_INVALID_PAGE_VIEW');
         }
         $submitted['plg_wc_editor'] = $editorHtml;
+    }
+    if (!empty($submitted['recipient_mode'])) {
+        $form = clone $form;
+        $roleField = $form->getElement('role_select');
+        $roleField['property'] = FormPresenter::FIELD_DEFAULT;
+        $form->replaceElement('role_select', $roleField);
     }
     $values = $form->validate($submitted);
     $templates = Correspondence::templates($plugin);

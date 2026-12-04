@@ -20,9 +20,20 @@ Existing settings stored as role names are resolved per organization. If this ve
 
 Start with a DOTX or OTT example in `letter-templates/`, or create a template in Word or LibreOffice Writer.
 
+Put shared templates directly in `adm_my_files/written-communication/`. For templates specific to one organization, create a subfolder named exactly like its Admidio short name, including capitalization. For example, for an organization with the short name `VereinA`, put the files in `adm_my_files/written-communication/VereinA/`.
+
+The letter form uses the following sources in order.
+
+1. The organization's `MSWord_Templates` folder under **Documents & Files**, when present. Its folder and file permissions apply.
+2. The current organization's short-name subfolder, when it contains supported files.
+3. The shared folder, when it contains supported files directly in that folder.
+4. The bundled examples in `letter-templates/`.
+
+To create a template, follow these steps.
+
 1. Type or paste each placeholder as ordinary text in the document body. Include the dollar sign and braces, and match the capitalization exactly. For example, type `Subject: ${Subject}` to place the subject next to a fixed label.
 2. Put `${Communication}` in its own paragraph to insert the formatted text from the letter editor. Use **Enter** before and after the placeholder to give it a dedicated paragraph.
-3. Save the file as a Word template (`.dotx`) or an OpenDocument text template (`.ott`). You can also use a Word document (`.docx`) or an OpenDocument text document (`.odt`) as a template. Create a folder named `MSWord_Templates` directly under your organization's **Documents & Files** root and upload the file there. When that folder exists, it supplies the templates available in the letter form according to its folder and file permissions.
+3. Save the file as a Word template (`.dotx`) or an OpenDocument text template (`.ott`). You can also use a Word document (`.docx`) or an OpenDocument text document (`.odt`) as a template. Put the file in one of the directories above. To upload through Admidio, create `MSWord_Templates` directly under your organization's **Documents & Files** root and upload the file there.
 
 Headers and footers can contain fixed content. Place placeholders in the document body, where the plugin performs replacements.
 

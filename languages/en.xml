@@ -3,6 +3,7 @@
    <string name="PLG_WC_ADDRESS_USER">Use my sender details</string>
    <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Create letter</string>
    <string name="PLG_WC_CHOOSE_TEMPLATE">Template</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE_DESC">Put shared templates in #VAR1#. For a single organization, use a subfolder named after its short name.</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">Download document</string>
    <string name="PLG_WC_FILENAME">Correspondence</string>
    <string name="PLG_WC_SELECTION">Sender and recipient</string>

@@ -8,6 +8,7 @@ use Admidio\Infrastructure\Language;
 use Admidio\Infrastructure\Plugins\LegacyConfig;
 use Admidio\Infrastructure\Plugins\Plugin;
 use Admidio\Infrastructure\Plugins\PluginRegistry;
+use Admidio\Infrastructure\Utils\StringUtils;
 use Admidio\Roles\Entity\Membership;
 use Admidio\Users\Entity\User;
 
@@ -39,10 +40,15 @@ final class Correspondence
         throw new Exception('SYS_NO_RIGHTS');
     }
 
+    public static function sharedTemplateDirectory(): string
+    {
+        return FOLDER_DATA . '/' . self::ID;
+    }
+
     /** Available template IDs and their absolute paths. */
     public static function templates(Plugin $plugin): array
     {
-        global $gDb, $gCurrentOrgId;
+        global $gDb, $gCurrentOrgId, $gCurrentOrganization;
 
         $folder = $gDb->queryPrepared(
             'SELECT child.fol_uuid
@@ -63,10 +69,23 @@ final class Correspondence
                 }
             }
         } else {
-            foreach (glob($plugin->path . '/letter-templates/*') ?: array() as $path) {
-                $filename = basename($path);
-                if (is_file($path) && self::isTemplateFilename($filename)) {
-                    $templates[hash('sha256', $filename)] = $path;
+            $sharedDirectory = ADMIDIO_PATH . self::sharedTemplateDirectory();
+            $directories = array($sharedDirectory, $plugin->path . '/letter-templates');
+            $shortname = (string)$gCurrentOrganization->getValue('org_shortname', 'database');
+            if (StringUtils::strValidCharacters($shortname, 'noSpecialChar') && !in_array($shortname, array('.', '..'), true)
+                && (DIRECTORY_SEPARATOR !== '\\' || !str_ends_with($shortname, '.'))) {
+                array_unshift($directories, $sharedDirectory . '/' . $shortname);
+            }
+
+            foreach ($directories as $directory) {
+                foreach (glob($directory . '/*') ?: array() as $path) {
+                    $filename = basename($path);
+                    if (is_file($path) && self::isTemplateFilename($filename)) {
+                        $templates[hash('sha256', $filename)] = $path;
+                    }
+                }
+                if ($templates !== array()) {
+                    break;
                 }
             }
         }
