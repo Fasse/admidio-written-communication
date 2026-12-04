@@ -37,8 +37,7 @@ final class LetterDocumentTest extends TestCase
 
             self::assertStringContainsString('One & Two', $document->evaluate('string(/w:document/w:body)'));
             self::assertStringContainsString('Three', $document->evaluate('string(/w:document/w:body)'));
-            self::assertStringNotContainsString('${Text_de}', $document->evaluate('string(/w:document/w:body)'));
-            self::assertStringNotContainsString('${Text_en}', $document->evaluate('string(/w:document/w:body)'));
+            self::assertSame(2, $document->query('//w:t[text()="Subject & <test>"]')->length);
             self::assertSame(2, $document->query('//w:r[w:rPr/w:b]/w:t[text()="Message & Grüße"]')->length);
             self::assertSame(2, $document->query('//w:p[w:pPr/w:jc[@w:val="center"]]'
                 . '/w:r[w:rPr/w:sz[@w:val="48"] and w:rPr/w:color[@w:val="0066cc"]]'
@@ -66,7 +65,7 @@ final class LetterDocumentTest extends TestCase
     public function testPreservesLineBreaksWithoutExtraParagraphSpacing(): void
     {
         $output = LetterDocument::create(
-            dirname(__DIR__, 2) . '/docx-templates/demo2_de.docx',
+            dirname(__DIR__, 2) . '/docx-templates/example-letter-de.docx',
             '<p>First line</p><p>Second line<br>Third line</p><p><br></p><p>After the blank line</p>',
             array(),
             array(array('Recipient_Street' => 'First street'))
@@ -88,27 +87,6 @@ final class LetterDocumentTest extends TestCase
         }
     }
 
-    public function testRendersConfiguredLegacyText(): void
-    {
-        $output = LetterDocument::create(
-            dirname(__DIR__, 2) . '/docx-templates/demo_Textfeld_de.docx',
-            '<p>Message</p>',
-            array('Text_de' => 'Vereinsgruß & Kontakt'),
-            array(array('Recipient_Street' => 'First street'))
-        );
-        try {
-            $archive = new ZipArchive();
-            self::assertTrue($archive->open($output));
-            $document = self::readXml($archive, 'word/document.xml');
-            $archive->close();
-
-            self::assertSame(1, $document->query('//w:t[text()="Vereinsgruß & Kontakt"]')->length);
-            self::assertStringNotContainsString('${Text_de}', $document->evaluate('string(/w:document/w:body)'));
-        } finally {
-            unlink($output);
-        }
-    }
-
     private static function readXml(ZipArchive $archive, string $part): DOMXPath
     {
         $document = new DOMDocument();
@@ -120,7 +98,7 @@ final class LetterDocumentTest extends TestCase
 
     public static function demoTemplates(): iterable
     {
-        foreach (glob(dirname(__DIR__, 2) . '/docx-templates/demo*.docx') as $template) {
+        foreach (glob(dirname(__DIR__, 2) . '/docx-templates/example-letter-*.docx') as $template) {
             yield basename($template) => array($template);
         }
     }

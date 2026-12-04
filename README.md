@@ -44,7 +44,6 @@ Word layout elements such as headers and footers can contain fixed content. Plac
 | `${Recipient_Postcode}` | Recipient's postal code |
 | `${Recipient_City}` | Recipient's city |
 | `${UserEmail}` | Recipient's visible `EMAIL` profile field by default. Use in templates for role members. |
-| `${Text_de}` and `${Text_en}` | Optional reusable text from the local configuration. Each field is empty when its entry is absent. |
 
 ### Custom placeholders
 
@@ -54,14 +53,10 @@ Create or update `config.legacy.php` in the plugin directory. The plugin also us
 <?php
 
 $plg_wc_arrCustomProfileFields = array('UserMobile' => 'MOBILE');
-$plg_wc_arrCustomText = array(
-    'Text_de' => 'Mit freundlichen Grüßen',
-    'Text_en' => 'Kind regards',
-    'Closing' => 'Best wishes'
-);
+$plg_wc_arrCustomText = array('Closing' => 'Best wishes');
 ```
 
-In Word, insert `${UserMobile}` to use the recipient's visible `MOBILE` profile field when generating letters for role members. You can also override the `UserEmail` mapping in `$plg_wc_arrCustomProfileFields`. Use `${Closing}`, `${Text_de}`, or `${Text_en}` to insert the corresponding configured text. For text used by a single template, you can type it directly into the DOCX. Back up the local configuration before removing the plugin.
+In Word, insert `${UserMobile}` to use the recipient's visible `MOBILE` profile field when generating letters for role members. You can also override the `UserEmail` mapping in `$plg_wc_arrCustomProfileFields`. Use `${Closing}` to insert the configured closing text. For text used by a single template, you can type it directly into the DOCX. Back up the local configuration before removing the plugin.
 
 ## Composer dependencies and local ZIP builds
 

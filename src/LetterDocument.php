@@ -188,7 +188,7 @@ final class LetterDocument
 
             $page = $letter->cloneNode(true);
             $values = array('Recipient_Address' => $recipient['Recipient_Street'], 'Communication' => $messageText)
-                + $recipient + $common + array('Text_de' => '', 'Text_en' => '');
+                + $recipient + $common;
             if ($messageParts->length > 0) {
                 foreach ($xpath->query('.//w:p[normalize-space(.) = "${Communication}"]', $page) as $paragraph) {
                     foreach ($messageParts as $part) {
