@@ -3,6 +3,7 @@
    <string name="PLG_WC_ADDRESS_USER">Użyj moich danych nadawcy</string>
    <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Utwórz list</string>
    <string name="PLG_WC_CHOOSE_TEMPLATE">Szablon</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE_DESC">Umieść wspólne szablony w katalogu #VAR1#. W przypadku szablonów dla jednej organizacji użyj podkatalogu o nazwie odpowiadającej jej nazwie skróconej.</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">Pobierz dokument</string>
    <string name="PLG_WC_FILENAME">List</string>
    <string name="PLG_WC_SELECTION">Nadawca i odbiorca</string>

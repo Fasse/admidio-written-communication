@@ -3,6 +3,7 @@
    <string name="PLG_WC_ADDRESS_USER">Folosește datele mele de expeditor</string>
    <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Creează o scrisoare</string>
    <string name="PLG_WC_CHOOSE_TEMPLATE">Șablon</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE_DESC">Puneți șabloanele comune în #VAR1#. Pentru șabloanele destinate unei singure organizații, folosiți un subdosar cu numele scurt al organizației.</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">Descarcă documentul</string>
    <string name="PLG_WC_FILENAME">Scrisoare</string>
    <string name="PLG_WC_SELECTION">Expeditor și destinatar</string>

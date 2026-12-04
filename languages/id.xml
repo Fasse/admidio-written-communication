@@ -3,6 +3,7 @@
    <string name="PLG_WC_ADDRESS_USER">Gunakan data pengirim saya</string>
    <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Buat surat</string>
    <string name="PLG_WC_CHOOSE_TEMPLATE">Templat</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE_DESC">Simpan templat bersama di #VAR1#. Untuk templat khusus satu organisasi, gunakan subfolder dengan nama singkat organisasi tersebut.</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">Unduh dokumen</string>
    <string name="PLG_WC_FILENAME">Surat</string>
    <string name="PLG_WC_SELECTION">Pengirim dan penerima</string>

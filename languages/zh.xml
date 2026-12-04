@@ -3,6 +3,7 @@
    <string name="PLG_WC_ADDRESS_USER">使用我的发件人信息</string>
    <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">创建信函</string>
    <string name="PLG_WC_CHOOSE_TEMPLATE">模板</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE_DESC">将共享模板放在 #VAR1# 中。仅供某个组织使用的模板，请放在以该组织简称命名的子文件夹中。</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">下载文档</string>
    <string name="PLG_WC_FILENAME">信函</string>
    <string name="PLG_WC_SELECTION">发件人与收件人</string>

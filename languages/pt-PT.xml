@@ -3,6 +3,7 @@
    <string name="PLG_WC_ADDRESS_USER">Usar os meus dados de remetente</string>
    <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Criar carta</string>
    <string name="PLG_WC_CHOOSE_TEMPLATE">Modelo</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE_DESC">Coloque os modelos partilhados em #VAR1#. Para modelos de uma única organização, utilize uma subpasta com o nome abreviado da organização.</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">Descarregar documento</string>
    <string name="PLG_WC_FILENAME">Carta</string>
    <string name="PLG_WC_SELECTION">Remetente e destinatário</string>

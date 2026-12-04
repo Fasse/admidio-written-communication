@@ -3,6 +3,7 @@
    <string name="PLG_WC_ADDRESS_USER">எனது அனுப்புநர் விவரங்களைப் பயன்படுத்து</string>
    <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">கடிதத்தை உருவாக்கு</string>
    <string name="PLG_WC_CHOOSE_TEMPLATE">வார்ப்புரு</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE_DESC">பகிரப்பட்ட வார்ப்புருக்களை #VAR1# கோப்புறையில் வைக்கவும். ஒரே ஓர் அமைப்புக்கான வார்ப்புருக்களுக்கு, அந்த அமைப்பின் சுருக்கப் பெயரைக் கொண்ட துணைக் கோப்புறையைப் பயன்படுத்தவும்.</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">ஆவணத்தைப் பதிவிறக்கு</string>
    <string name="PLG_WC_FILENAME">கடிதம்</string>
    <string name="PLG_WC_SELECTION">அனுப்புநரும் பெறுநரும்</string>

@@ -3,6 +3,7 @@
    <string name="PLG_WC_ADDRESS_USER">Използвай моите данни за подател</string>
    <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Създай писмо</string>
    <string name="PLG_WC_CHOOSE_TEMPLATE">Шаблон</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE_DESC">Поставете споделените шаблони в #VAR1#. За шаблони само за една организация използвайте подпапка с краткото ѝ име.</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">Изтегли документа</string>
    <string name="PLG_WC_FILENAME">Писмо</string>
    <string name="PLG_WC_SELECTION">Подател и получател</string>

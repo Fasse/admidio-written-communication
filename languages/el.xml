@@ -3,6 +3,7 @@
    <string name="PLG_WC_ADDRESS_USER">Χρήση των στοιχείων μου ως αποστολέα</string>
    <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Δημιουργία επιστολής</string>
    <string name="PLG_WC_CHOOSE_TEMPLATE">Πρότυπο</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE_DESC">Τοποθετήστε τα κοινόχρηστα πρότυπα στο #VAR1#. Για πρότυπα που προορίζονται για έναν μόνο οργανισμό, χρησιμοποιήστε έναν υποφάκελο με τη σύντομη ονομασία του οργανισμού.</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">Λήψη εγγράφου</string>
    <string name="PLG_WC_FILENAME">Επιστολή</string>
    <string name="PLG_WC_SELECTION">Αποστολέας και παραλήπτης</string>

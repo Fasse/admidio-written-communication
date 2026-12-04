@@ -3,6 +3,7 @@
    <string name="PLG_WC_ADDRESS_USER">Použít mé údaje o odesílateli</string>
    <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Vytvořit dopis</string>
    <string name="PLG_WC_CHOOSE_TEMPLATE">Šablona</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE_DESC">Sdílené šablony uložte do #VAR1#. Pro šablony určené jedné organizaci použijte podsložku pojmenovanou podle jejího zkráceného názvu.</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">Stáhnout dokument</string>
    <string name="PLG_WC_FILENAME">Dopis</string>
    <string name="PLG_WC_SELECTION">Odesílatel a příjemce</string>

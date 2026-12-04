@@ -3,6 +3,7 @@
    <string name="PLG_WC_ADDRESS_USER">Usa i miei dati come mittente</string>
    <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Crea lettera</string>
    <string name="PLG_WC_CHOOSE_TEMPLATE">Modello</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE_DESC">Salva i modelli condivisi in #VAR1#. Per i modelli destinati a una sola organizzazione, usa una sottocartella con il suo nome breve.</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">Scarica documento</string>
    <string name="PLG_WC_FILENAME">Lettera</string>
    <string name="PLG_WC_SELECTION">Mittente e destinatario</string>

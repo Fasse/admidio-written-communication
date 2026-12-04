@@ -3,6 +3,7 @@
    <string name="PLG_WC_ADDRESS_USER">Bruk mine avsenderopplysninger</string>
    <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Opprett brev</string>
    <string name="PLG_WC_CHOOSE_TEMPLATE">Mal</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE_DESC">Legg delte maler i #VAR1#. For maler som bare gjelder én organisasjon, bruker du en undermappe med organisasjonens kortnavn.</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">Last ned dokument</string>
    <string name="PLG_WC_FILENAME">Brev</string>
    <string name="PLG_WC_SELECTION">Avsender og mottaker</string>

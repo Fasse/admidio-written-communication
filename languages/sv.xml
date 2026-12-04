@@ -3,6 +3,7 @@
    <string name="PLG_WC_ADDRESS_USER">Använd mina avsändaruppgifter</string>
    <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Skapa brev</string>
    <string name="PLG_WC_CHOOSE_TEMPLATE">Mall</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE_DESC">Lägg gemensamma mallar i #VAR1#. Använd en undermapp med organisationens kortnamn för mallar som bara gäller en organisation.</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">Ladda ner dokument</string>
    <string name="PLG_WC_FILENAME">Brev</string>
    <string name="PLG_WC_SELECTION">Avsändare och mottagare</string>

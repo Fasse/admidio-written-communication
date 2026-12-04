@@ -3,6 +3,7 @@
    <string name="PLG_WC_ADDRESS_USER">Utiliser mes coordonnées comme expéditeur</string>
    <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Créer un courrier</string>
    <string name="PLG_WC_CHOOSE_TEMPLATE">Modèle</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE_DESC">Placez les modèles partagés dans #VAR1#. Pour les modèles réservés à une seule organisation, utilisez un sous-dossier portant son nom court.</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">Télécharger le document</string>
    <string name="PLG_WC_FILENAME">Courrier</string>
    <string name="PLG_WC_SELECTION">Expéditeur et destinataire</string>

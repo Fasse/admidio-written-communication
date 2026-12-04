@@ -3,6 +3,7 @@
    <string name="PLG_WC_ADDRESS_USER">Kasuta minu saatjaandmeid</string>
    <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Loo kiri</string>
    <string name="PLG_WC_CHOOSE_TEMPLATE">Mall</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE_DESC">Paiguta ühised mallid kausta #VAR1#. Ühe organisatsiooni mallide jaoks kasuta selle lühinimega alamkausta.</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">Laadi dokument alla</string>
    <string name="PLG_WC_FILENAME">Kiri</string>
    <string name="PLG_WC_SELECTION">Saatja ja saaja</string>

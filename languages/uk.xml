@@ -3,6 +3,7 @@
    <string name="PLG_WC_ADDRESS_USER">Використати мої дані відправника</string>
    <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Створити лист</string>
    <string name="PLG_WC_CHOOSE_TEMPLATE">Шаблон</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE_DESC">Розмістіть спільні шаблони в папці #VAR1#. Для шаблонів однієї організації використовуйте підпапку з її короткою назвою.</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">Завантажити документ</string>
    <string name="PLG_WC_FILENAME">Лист</string>
    <string name="PLG_WC_SELECTION">Відправник і одержувач</string>

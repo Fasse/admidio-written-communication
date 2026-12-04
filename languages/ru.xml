@@ -3,6 +3,7 @@
    <string name="PLG_WC_ADDRESS_USER">Использовать мои данные отправителя</string>
    <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Создать письмо</string>
    <string name="PLG_WC_CHOOSE_TEMPLATE">Шаблон</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE_DESC">Поместите общие шаблоны в папку #VAR1#. Для шаблонов одной организации используйте подпапку с её кратким названием.</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">Скачать документ</string>
    <string name="PLG_WC_FILENAME">Письмо</string>
    <string name="PLG_WC_SELECTION">Отправитель и получатель</string>

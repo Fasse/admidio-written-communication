@@ -3,6 +3,7 @@
    <string name="PLG_WC_ADDRESS_USER">ใช้ข้อมูลผู้ส่งของฉัน</string>
    <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">สร้างจดหมาย</string>
    <string name="PLG_WC_CHOOSE_TEMPLATE">แม่แบบ</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE_DESC">เก็บแม่แบบที่ใช้ร่วมกันไว้ใน #VAR1# สำหรับแม่แบบที่ใช้เฉพาะองค์กรเดียว ให้ใช้โฟลเดอร์ย่อยที่ตั้งชื่อตามชื่อย่อขององค์กรนั้น</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">ดาวน์โหลดเอกสาร</string>
    <string name="PLG_WC_FILENAME">จดหมาย</string>
    <string name="PLG_WC_SELECTION">ผู้ส่งและผู้รับ</string>

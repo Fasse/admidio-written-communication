@@ -3,6 +3,7 @@
    <string name="PLG_WC_ADDRESS_USER">Brug mine afsenderoplysninger</string>
    <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Opret brev</string>
    <string name="PLG_WC_CHOOSE_TEMPLATE">Skabelon</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE_DESC">Læg fælles skabeloner i #VAR1#. Brug en undermappe med organisationens kortnavn til skabeloner, der kun gælder for én organisation.</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">Download dokument</string>
    <string name="PLG_WC_FILENAME">Brev</string>
    <string name="PLG_WC_SELECTION">Afsender og modtager</string>

@@ -3,6 +3,7 @@
    <string name="PLG_WC_ADDRESS_USER">Saját feladói adataim használata</string>
    <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Levél létrehozása</string>
    <string name="PLG_WC_CHOOSE_TEMPLATE">Sablon</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE_DESC">A megosztott sablonokat a(z) #VAR1# mappába helyezze. Az egyetlen szervezethez tartozó sablonokhoz használjon a szervezet rövid nevével megegyező nevű almappát.</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">Dokumentum letöltése</string>
    <string name="PLG_WC_FILENAME">Levél</string>
    <string name="PLG_WC_SELECTION">Feladó és címzett</string>

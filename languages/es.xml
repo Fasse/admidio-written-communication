@@ -3,6 +3,7 @@
    <string name="PLG_WC_ADDRESS_USER">Usar mis datos de remitente</string>
    <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Crear carta</string>
    <string name="PLG_WC_CHOOSE_TEMPLATE">Plantilla</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE_DESC">Guarda las plantillas compartidas en #VAR1#. Para las plantillas de una sola organización, usa una subcarpeta con su nombre corto.</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">Descargar documento</string>
    <string name="PLG_WC_FILENAME">Carta</string>
    <string name="PLG_WC_SELECTION">Remitente y destinatario</string>
