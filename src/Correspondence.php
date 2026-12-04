@@ -76,7 +76,7 @@ final class Correspondence
     private static function isTemplateFilename(string $filename): bool
     {
         return !str_starts_with($filename, '~$') && !str_starts_with($filename, '.')
-            && in_array(strtolower(pathinfo($filename, PATHINFO_EXTENSION)), array('docx', 'ott'), true);
+            && in_array(strtolower(pathinfo($filename, PATHINFO_EXTENSION)), array('docx', 'dotx', 'odt', 'ott'), true);
     }
 
     public static function roles(bool $active): array

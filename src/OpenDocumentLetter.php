@@ -8,7 +8,7 @@ use DOMElement;
 use DOMXPath;
 use ZipArchive;
 
-/** Fills an OpenDocument template while preserving its page styles and other package parts. */
+/** Fills an OpenDocument file while preserving its page styles and other package parts. */
 final class OpenDocumentLetter
 {
     private const OFFICE = 'urn:oasis:names:tc:opendocument:xmlns:office:1.0';
@@ -22,7 +22,7 @@ final class OpenDocumentLetter
     public static function merge(ZipArchive $archive, DOMDocument $message, DOMDocument $messageStyles,
         array $common, array $recipients): void
     {
-        if ($archive->getFromName('mimetype') !== self::TEMPLATE_TYPE) {
+        if (!in_array($archive->getFromName('mimetype'), array(self::TEMPLATE_TYPE, self::DOCUMENT_TYPE), true)) {
             throw new Exception('PLG_WC_DOCUMENT_ERROR');
         }
         $template = self::loadPart($archive, 'content.xml');

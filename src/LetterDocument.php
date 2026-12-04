@@ -20,10 +20,11 @@ use ZipArchive;
 final class LetterDocument
 {
     private const WORD_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+    private const CONTENT_TYPES_NS = 'http://schemas.openxmlformats.org/package/2006/content-types';
 
     public static function downloadExtension(string $template): string
     {
-        return strtolower(pathinfo($template, PATHINFO_EXTENSION)) === 'ott' ? 'odt' : 'docx';
+        return in_array(strtolower(pathinfo($template, PATHINFO_EXTENSION)), array('odt', 'ott'), true) ? 'odt' : 'docx';
     }
 
     /** Builds a download in a private temporary file. The caller removes it after streaming it. */
@@ -50,6 +51,9 @@ final class LetterDocument
                     if ($xml === false || !$archive->addFromString('word/document.xml', self::merge($xml, $message, $common, $recipients, $listIds))) {
                         throw new Exception('PLG_WC_DOCUMENT_ERROR');
                     }
+                    if (strtolower(pathinfo($template, PATHINFO_EXTENSION)) === 'dotx') {
+                        self::setWordDocumentContentType($archive);
+                    }
                 }
             } finally {
                 $saved = $archive->close();
@@ -71,6 +75,22 @@ final class LetterDocument
             throw new Exception('PLG_WC_DOCUMENT_ERROR');
         }
         return $file;
+    }
+
+    private static function setWordDocumentContentType(ZipArchive $archive): void
+    {
+        $types = self::parse((string)$archive->getFromName('[Content_Types].xml'));
+        $xpath = new DOMXPath($types);
+        $xpath->registerNamespace('ct', self::CONTENT_TYPES_NS);
+        $entry = $xpath->query('/ct:Types/ct:Override[@PartName="/word/document.xml"]')->item(0);
+        if (!$entry instanceof DOMElement
+            || $entry->getAttribute('ContentType') !== 'application/vnd.openxmlformats-officedocument.wordprocessingml.template.main+xml') {
+            throw new Exception('PLG_WC_DOCUMENT_ERROR');
+        }
+        $entry->setAttribute('ContentType', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml');
+        if (!$archive->addFromString('[Content_Types].xml', $types->saveXML())) {
+            throw new Exception('PLG_WC_DOCUMENT_ERROR');
+        }
     }
 
     private static function parse(string $xml): DOMDocument

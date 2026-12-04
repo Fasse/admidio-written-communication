@@ -1,6 +1,6 @@
 # Written Communications for Admidio
 
-Create individual letters and form letters from Word or OpenDocument templates. DOCX templates generate DOCX files, and OTT templates generate ODT files.
+Create individual letters and form letters from Word or OpenDocument files. DOCX and DOTX inputs generate DOCX files. ODT and OTT inputs generate ODT files.
 
 ## Installation
 
@@ -18,11 +18,11 @@ Existing settings stored as role names are resolved per organization. If this ve
 
 ## Letter templates
 
-Start with a DOCX or OTT example in `docx-templates/`, or create a template in Word or LibreOffice Writer.
+Start with a DOTX or OTT example in `docx-templates/`, or create a template in Word or LibreOffice Writer.
 
 1. Type or paste each placeholder as ordinary text in the document body. Include the dollar sign and braces, and match the capitalization exactly. For example, type `Subject: ${Subject}` to place the subject next to a fixed label.
 2. Put `${Communication}` in its own paragraph to insert the formatted text from the letter editor. Use **Enter** before and after the placeholder to give it a dedicated paragraph.
-3. Save the file as a Word document (`.docx`) or an OpenDocument text template (`.ott`). Create a folder named `MSWord_Templates` directly under your organization's **Documents & Files** root and upload the file there. When that folder exists, it supplies the templates available in the letter form according to its folder and file permissions.
+3. Save the file as a Word template (`.dotx`) or an OpenDocument text template (`.ott`). You can also use a Word document (`.docx`) or an OpenDocument text document (`.odt`) as a template. Create a folder named `MSWord_Templates` directly under your organization's **Documents & Files** root and upload the file there. When that folder exists, it supplies the templates available in the letter form according to its folder and file permissions.
 
 Headers and footers can contain fixed content. Place placeholders in the document body, where the plugin performs replacements.
 
@@ -73,7 +73,7 @@ package_dir=$(mktemp -d)
 zip -qr "$package_dir/written-communication-5.0.0.zip" \
     plugin.json plugin.php composer.json composer.lock LICENSE README.md \
     db_scripts docx-templates languages modules src templates vendor \
-    -x '*/.DS_Store' '*/~$*.docx'
+    -x '*/.DS_Store' '*/~$*'
 ```
 
 Admidio's built-in ZIP builder omits `vendor/`. The installer extracts the Composer dependencies from the ZIP built above, so the installation does not require Composer on the web server.

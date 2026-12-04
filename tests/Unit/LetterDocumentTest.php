@@ -18,6 +18,7 @@ final class LetterDocumentTest extends TestCase
     /** @dataProvider demoTemplates */
     public function testRendersRichTextForEachRecipient(string $template): void
     {
+        self::assertSame('docx', LetterDocument::downloadExtension($template));
         $output = LetterDocument::create(
             $template,
             '<p style="text-align: center"><strong><span style="font-size: 32px; color: #0066cc">'
@@ -32,6 +33,8 @@ final class LetterDocumentTest extends TestCase
         try {
             $archive = new ZipArchive();
             self::assertTrue($archive->open($output));
+            self::assertStringContainsString('application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml',
+                $archive->getFromName('[Content_Types].xml'));
             $document = self::readXml($archive, 'word/document.xml');
             $numbering = self::readXml($archive, 'word/numbering.xml');
             $archive->close();
@@ -66,7 +69,7 @@ final class LetterDocumentTest extends TestCase
     public function testPreservesLineBreaksWithoutExtraParagraphSpacing(): void
     {
         $output = LetterDocument::create(
-            dirname(__DIR__, 2) . '/docx-templates/example-letter-de.docx',
+            dirname(__DIR__, 2) . '/docx-templates/example-letter-de.dotx',
             '<p>First line</p><p>Second line<br>Third line</p><p><br></p><p>After the blank line</p>',
             array(),
             array(array('Recipient_Street' => 'First street'))
@@ -148,7 +151,8 @@ final class LetterDocumentTest extends TestCase
 
     public static function demoTemplates(): iterable
     {
-        foreach (glob(dirname(__DIR__, 2) . '/docx-templates/example-letter-*.docx') as $template) {
+        foreach (array('de', 'en') as $locale) {
+            $template = dirname(__DIR__, 2) . '/docx-templates/example-letter-' . $locale . '.dotx';
             yield basename($template) => array($template);
         }
     }
