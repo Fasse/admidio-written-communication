@@ -18,17 +18,33 @@ use PhpOffice\PhpWord\Style\Paragraph;
 use Throwable;
 use ZipArchive;
 
+/**
+ * Generates downloadable Word and OpenDocument letters from templates and editor content.
+ */
 final class LetterDocument
 {
     private const WORD_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
     private const CONTENT_TYPES_NS = 'http://schemas.openxmlformats.org/package/2006/content-types';
 
+    /**
+     * Choose the document extension for a generated download.
+     * @param string $template The path of the selected template.
+     * @return string The extension without the leading dot (docx or odt).
+     */
     public static function downloadExtension(string $template): string
     {
         return in_array(strtolower(pathinfo($template, PATHINFO_EXTENSION)), array('odt', 'ott'), true) ? 'odt' : 'docx';
     }
 
-    /** Builds a download in a private temporary file. The caller removes it after streaming it. */
+    /**
+     * Generate a document in a temporary file. The caller must delete it after use.
+     * @param string $template The absolute path of the selected Word or OpenDocument template.
+     * @param string $html The letter body from the editor.
+     * @param array<string,string> $common Placeholder values common to all letters.
+     * @param list<array<string,string>> $recipients One placeholder map per letter, including Recipient_Street.
+     * @return string The absolute path of the generated document.
+     * @throws Throwable If the template cannot be filled or saved.
+     */
     public static function create(string $template, string $html, array $common, array $recipients): string
     {
         $openDocument = self::downloadExtension($template) === 'odt';
@@ -69,6 +85,11 @@ final class LetterDocument
         }
     }
 
+    /**
+     * Reserve a file in the system temporary directory.
+     * @return string The absolute path of the new file.
+     * @throws Exception If a temporary file cannot be created.
+     */
     private static function temporaryFile(): string
     {
         $file = tempnam(sys_get_temp_dir(), 'admidio-letter-');
@@ -78,6 +99,11 @@ final class LetterDocument
         return $file;
     }
 
+    /**
+     * Change the main Word part's content type from DOTX to DOCX.
+     * @param ZipArchive $archive The open destination package copied from the Word template.
+     * @throws Exception If the template content type is invalid or cannot be updated.
+     */
     private static function setWordDocumentContentType(ZipArchive $archive): void
     {
         $types = self::parse((string)$archive->getFromName('[Content_Types].xml'));
@@ -94,6 +120,12 @@ final class LetterDocument
         }
     }
 
+    /**
+     * Parse an XML package part without network access or document type declarations.
+     * @param string $xml The serialized XML part.
+     * @return DOMDocument The parsed XML document.
+     * @throws Exception If the XML is empty, invalid, or contains a document type declaration.
+     */
     private static function parse(string $xml): DOMDocument
     {
         $document = new DOMDocument();
@@ -103,6 +135,11 @@ final class LetterDocument
         return $document;
     }
 
+    /**
+     * Create an XPath context for WordprocessingML.
+     * @param DOMDocument $document The XML document to query.
+     * @return DOMXPath The context with the Word namespace registered.
+     */
     private static function xpath(DOMDocument $document): DOMXPath
     {
         $xpath = new DOMXPath($document);
@@ -110,7 +147,13 @@ final class LetterDocument
         return $xpath;
     }
 
-    /** @return array{DOMDocument, string|false} */
+    /**
+     * Sanitize editor HTML and convert it into XML parts suitable for the target document format.
+     * @param string $html The HTML from the letter editor.
+     * @param bool $openDocument Whether to generate OpenDocument rather than Word content.
+     * @return array{DOMDocument, string|false} The generated content and styles or numbering part. The second value is false when absent.
+     * @throws Exception If the required libraries or generated package parts are unavailable.
+     */
     private static function convertMessage(string $html, bool $openDocument): array
     {
         $autoload = dirname(__DIR__) . '/vendor/autoload.php';
@@ -169,6 +212,11 @@ final class LetterDocument
         }
     }
 
+    /**
+     * Move inline breaks into Word runs and remove redundant breaks from empty paragraphs.
+     * @param DOMDocument $message The generated Word document to update in place.
+     * @return DOMDocument The updated document.
+     */
     private static function normalizeMessageBreaks(DOMDocument $message): DOMDocument
     {
         $xpath = self::xpath($message);
@@ -187,6 +235,14 @@ final class LetterDocument
         return $message;
     }
 
+    /**
+     * Give a cloned letter unique bookmarks and update references within that letter.
+     * @param DOMXPath $xpath The XPath context for the Word template.
+     * @param DOMNode $page The cloned letter to update in place.
+     * @param array<int|string,bool> $usedIds The bookmark IDs already reserved in the output.
+     * @param array<string,bool> $usedNames The lowercase bookmark names already reserved in the output.
+     * @param int $nextBookmark The running counter for new IDs, advanced when a bookmark is allocated.
+     */
     private static function renumberBookmarks(DOMXPath $xpath, DOMNode $page, array &$usedIds, array &$usedNames,
         int &$nextBookmark): void
     {
@@ -259,6 +315,12 @@ final class LetterDocument
         }
     }
 
+    /**
+     * Rewrite the bookmark target of a supported Word field instruction.
+     * @param string $instruction The complete field instruction, including its switches.
+     * @param array<string,string> $names Lowercase original bookmark names mapped to new names.
+     * @return string The field instruction with its target updated when applicable.
+     */
     private static function renameBookmarkInInstruction(string $instruction, array $names): string
     {
         return preg_replace_callback(
@@ -271,6 +333,16 @@ final class LetterDocument
         );
     }
 
+    /**
+     * Fill the Word document body and append one copy of the letter per recipient.
+     * @param string $xml The serialized Word template body part.
+     * @param DOMDocument $message The converted editor content.
+     * @param array<string,string> $common Placeholder values common to all letters.
+     * @param list<array<string,string>> $recipients Placeholder values for each recipient.
+     * @param array<int,array<int,int>> $listIds Per-recipient maps of message numbering IDs.
+     * @return string The serialized Word document part for the output package.
+     * @throws Exception If the Word template part is invalid or does not contain a body.
+     */
     private static function merge(string $xml, DOMDocument $message, array $common, array $recipients, array $listIds): string
     {
         // Word can distribute a placeholder across several text runs in the same paragraph.

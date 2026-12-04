@@ -9,15 +9,25 @@ use Admidio\Organizations\Entity\Organization;
 use AdmidioPlugin\WrittenCommunication\Correspondence;
 use AdmidioPlugin\WrittenCommunication\RoleSelection;
 
+/**
+ * Provides PHP steps dispatched by Admidio's plugin installation and update scripts.
+ */
 final class UpdateStepsCode
 {
     private static Database $db;
 
+    /**
+     * Set the Admidio database connection supplied by the script runner.
+     * @param Database $database The connection used by the migration steps.
+     */
     public static function setDatabase(Database $database): void
     {
         self::$db = $database;
     }
 
+    /**
+     * Import legacy configuration and settings from the previous plugin ID for each organization.
+     */
     public static function importLegacySettings(): void
     {
         global $gSettingsManager;
@@ -54,6 +64,9 @@ final class UpdateStepsCode
         $gSettingsManager?->resetAll();
     }
 
+    /**
+     * Populate the dedicated role-ID setting from resolvable selections in the previous setting.
+     */
     public static function migrateRoleIds(): void
     {
         global $gSettingsManager;
@@ -75,6 +88,12 @@ final class UpdateStepsCode
         $gSettingsManager?->resetAll();
     }
 
+    /**
+     * Create the shared template directory and copy missing bundled examples.
+     * @throws Exception If an example cannot be read or written.
+     * @throws \RuntimeException If the shared directory cannot be created.
+     * @throws \UnexpectedValueException If the filesystem helper rejects the directory path.
+     */
     public static function installExampleTemplates(): void
     {
         $directory = ADMIDIO_PATH . Correspondence::sharedTemplateDirectory();

@@ -16,6 +16,15 @@ final class DocumentNumbering
     private const NUMBERING_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering';
     private const REL_PART = 'word/_rels/document.xml.rels';
 
+    /**
+     * Import the editor's numbering and give each recipient its own list instances.
+     * @param ZipArchive $archive The open destination Word package.
+     * @param DOMDocument $message The Word document XML generated from the editor content.
+     * @param DOMDocument $source The numbering part generated from the editor content.
+     * @param int $recipientCount The number of letters in the output.
+     * @return array<int,array<int,int>> Per-recipient maps from source numbering IDs to destination IDs.
+     * @throws Exception If the destination numbering or package parts cannot be processed.
+     */
     public static function merge(
         ZipArchive $archive,
         DOMDocument $message,
@@ -96,6 +105,11 @@ final class DocumentNumbering
         return $recipientIds;
     }
 
+    /**
+     * Create an XPath context for WordprocessingML.
+     * @param DOMDocument $document The XML document to query.
+     * @return DOMXPath The context with the Word namespace registered.
+     */
     private static function xpath(DOMDocument $document): DOMXPath
     {
         $xpath = new DOMXPath($document);
@@ -103,6 +117,13 @@ final class DocumentNumbering
         return $xpath;
     }
 
+    /**
+     * Find the next unused numbering ID after the highest existing one.
+     * @param DOMXPath $xpath The XPath context for the destination numbering part.
+     * @param string $query The XPath expression matching definitions with IDs.
+     * @param string $attribute The local name of the Word attribute that contains the ID.
+     * @return int The next ID.
+     */
     private static function nextId(DOMXPath $xpath, string $query, string $attribute): int
     {
         $next = 1;
@@ -112,6 +133,15 @@ final class DocumentNumbering
         return $next;
     }
 
+    /**
+     * Load a package part or initialize an empty document if the part is missing.
+     * @param ZipArchive $archive The open destination Word package.
+     * @param string $path The internal archive path of the part.
+     * @param string $namespace The namespace of a newly initialized root element.
+     * @param string $root The qualified root element name used when the part is missing.
+     * @return DOMDocument The loaded or initialized XML part.
+     * @throws Exception If an existing part is empty or contains invalid or unsupported XML.
+     */
     private static function readPart(ZipArchive $archive, string $path, string $namespace, string $root): DOMDocument
     {
         $document = new DOMDocument();
@@ -125,6 +155,13 @@ final class DocumentNumbering
         return $document;
     }
 
+    /**
+     * Write the updated XML part back into the Word package.
+     * @param ZipArchive $archive The open destination Word package.
+     * @param string $path The internal archive path of the part.
+     * @param DOMDocument $document The XML document to serialize.
+     * @throws Exception If the archive cannot accept the part.
+     */
     private static function writePart(ZipArchive $archive, string $path, DOMDocument $document): void
     {
         if (!$archive->addFromString($path, $document->saveXML())) {

@@ -5,6 +5,9 @@ namespace AdmidioPlugin\WrittenCommunication;
 use Admidio\Infrastructure\Database;
 use Admidio\Infrastructure\Language;
 
+/**
+ * Resolves role allowlists against the current organization's active roles.
+ */
 final class RoleSelection
 {
     public const SETTING = 'written_communication_role_ids';
@@ -12,6 +15,12 @@ final class RoleSelection
     // Distinguish an existing installation from an administrator explicitly clearing the new selection.
     public const LEGACY_DEFAULT = array('legacy');
 
+    /**
+     * Read the active roles available to an organization's settings form.
+     * @param Database $database The Admidio database connection.
+     * @param int $organizationId The organization whose roles are in scope.
+     * @return list<array{rol_id:int|string, rol_name:string, cat_name:string}> Active organization and shared roles.
+     */
     public static function available(Database $database, int $organizationId): array
     {
         return $database->queryPrepared(
@@ -24,6 +33,12 @@ final class RoleSelection
         )->fetchAll();
     }
 
+    /**
+     * Get the roles selected in the dedicated ID setting or its legacy fallback.
+     * @param array<string,mixed> $settings The plugin settings for the current organization.
+     * @param list<array{rol_id:int|string, rol_name:string, cat_name:string}> $roles Available role records.
+     * @return list<array{rol_id:int|string, rol_name:string, cat_name:string}> The resolved role records.
+     */
     public static function configured(array $settings, array $roles): array
     {
         if ($settings[self::SETTING] === self::LEGACY_DEFAULT) {
@@ -33,7 +48,13 @@ final class RoleSelection
         return array_values(array_intersect_key(array_column($roles, null, 'rol_id'), array_flip($settings[self::SETTING])));
     }
 
-    /** Resolve stored selections from before the dedicated role-ID setting. */
+    /**
+     * Resolve older role selections and exclude ambiguous values.
+     * @param list<int|string> $selection The saved role values.
+     * @param list<array{rol_id:int|string, rol_name:string, cat_name?:string}> $roles Candidate role records.
+     * @param bool $legacyNamesOnly Whether the source is known to contain role names, including numeric names.
+     * @return list<array{rol_id:int|string, rol_name:string, cat_name?:string}> The resolved role records without duplicates.
+     */
     public static function resolve(array $selection, array $roles, bool $legacyNamesOnly = false): array
     {
         $byId = array_column($roles, null, 'rol_id');

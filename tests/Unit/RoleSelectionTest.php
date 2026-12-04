@@ -7,8 +7,14 @@ use PHPUnit\Framework\TestCase;
 
 require_once dirname(__DIR__, 2) . '/src/RoleSelection.php';
 
+/**
+ * Checks role selection across current settings and legacy formats.
+ */
 final class RoleSelectionTest extends TestCase
 {
+    /**
+     * Verify that an ambiguous legacy number cannot select an unrelated role ID.
+     */
     public function testNumericLegacyNamesCannotGrantAccessToAnUnrelatedRole(): void
     {
         $roles = array(
@@ -28,10 +34,21 @@ final class RoleSelectionTest extends TestCase
         self::assertSame(array(), RoleSelection::configured($settings, $roles));
     }
 
+    /**
+     * Verify ID and legacy name resolution, including built-in role labels and duplicate handling.
+     */
     public function testResolvesIdsAndUnambiguousLegacySelections(): void
     {
         $language = $GLOBALS['gL10n'] ?? null;
+        /**
+         * Supplies the built-in role label used by the legacy lookup.
+         */
         $GLOBALS['gL10n'] = new class {
+            /**
+             * Translate the built-in administrator label for the role selection test.
+             * @param string $key The translation key being resolved.
+             * @return string The administrator label or the original key.
+             */
             public function get(string $key): string
             {
                 return $key === 'SYS_ADMINISTRATOR' ? 'Administrator' : $key;

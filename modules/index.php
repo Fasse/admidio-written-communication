@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * Renders the letter form for the authenticated user and stores it in the session.
+ *
+ * Optional query parameters:
+ * - headline overrides the page title.
+ * - active_role selects active roles (default) or inactive roles.
+ */
+
 use Admidio\Infrastructure\Plugins\Plugin;
 use Admidio\Infrastructure\Utils\SecurityUtils;
 use Admidio\UI\Presenter\FormPresenter;

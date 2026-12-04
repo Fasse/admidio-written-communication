@@ -19,6 +19,15 @@ final class OpenDocumentLetter
     private const TEMPLATE_TYPE = 'application/vnd.oasis.opendocument.text-template';
     private const DOCUMENT_TYPE = 'application/vnd.oasis.opendocument.text';
 
+    /**
+     * Fill the OpenDocument package with a letter for each recipient.
+     * @param ZipArchive $archive The open destination copy of the template.
+     * @param DOMDocument $message The OpenDocument content generated from the editor HTML.
+     * @param DOMDocument $messageStyles The generated OpenDocument styles.
+     * @param array<string,string> $common Placeholder values common to all letters.
+     * @param list<array<string,string>> $recipients Placeholder values for each recipient.
+     * @throws Exception If a required part is invalid or the package cannot be updated.
+     */
     public static function merge(ZipArchive $archive, DOMDocument $message, DOMDocument $messageStyles,
         array $common, array $recipients): void
     {
@@ -90,7 +99,15 @@ final class OpenDocumentLetter
         }
     }
 
-    /** @return list<DOMElement> */
+    /**
+     * Import the editor content and its styles into the template with distinct style names.
+     * @param DOMDocument $message The generated editor content document.
+     * @param DOMDocument $messageStyles The generated editor styles document.
+     * @param DOMElement $automaticStyles The template element that receives the imported styles.
+     * @param string $prefix The prefix used to avoid style-name collisions.
+     * @return list<DOMElement> Imported message elements ready to clone into each letter.
+     * @throws Exception If the generated document has no message section.
+     */
     private static function importMessage(DOMDocument $message, DOMDocument $messageStyles,
         DOMElement $automaticStyles, string $prefix): array
     {
@@ -144,6 +161,12 @@ final class OpenDocumentLetter
         return $imported;
     }
 
+    /**
+     * Update style references to use the imported style names.
+     * @param DOMXPath $xpath The context for the element's owner document.
+     * @param DOMElement $element The element and descendants whose attributes should be examined.
+     * @param array<string,string> $names Original style names mapped to imported names.
+     */
     private static function renameStyleReferences(DOMXPath $xpath, DOMElement $element, array $names): void
     {
         foreach ($xpath->query('descendant-or-self::*/@*', $element) as $attribute) {
@@ -153,6 +176,12 @@ final class OpenDocumentLetter
         }
     }
 
+    /**
+     * Replace known placeholders in paragraph text, including markers split across styled spans.
+     * @param DOMXPath $xpath The context for the template document.
+     * @param DOMElement $paragraph The paragraph or heading whose text is processed.
+     * @param array<string,string> $values Placeholder names mapped to their replacement text.
+     */
     private static function replacePlaceholders(DOMXPath $xpath, DOMElement $paragraph, array $values): void
     {
         // Use the original text offsets so a placeholder split over a styled span can still be replaced.
@@ -180,6 +209,13 @@ final class OpenDocumentLetter
         }
     }
 
+    /**
+     * Read and validate an XML part of an OpenDocument package.
+     * @param ZipArchive $archive The open package containing the part.
+     * @param string $part The path of the XML part inside the archive.
+     * @return DOMDocument The parsed XML document.
+     * @throws Exception If the part is absent, invalid, or contains a document type declaration.
+     */
     private static function loadPart(ZipArchive $archive, string $part): DOMDocument
     {
         $xml = $archive->getFromName($part);
@@ -191,6 +227,11 @@ final class OpenDocumentLetter
         return $document;
     }
 
+    /**
+     * Create an XPath context for OpenDocument XML.
+     * @param DOMDocument $document The XML document to query.
+     * @return DOMXPath The context with the OpenDocument namespaces registered.
+     */
     private static function xpath(DOMDocument $document): DOMXPath
     {
         $xpath = new DOMXPath($document);

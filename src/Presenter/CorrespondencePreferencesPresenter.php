@@ -12,8 +12,16 @@ use Admidio\UI\Presenter\PreferencesPresenter;
 use AdmidioPlugin\WrittenCommunication\Correspondence;
 use AdmidioPlugin\WrittenCommunication\RoleSelection;
 
+/**
+ * Builds the Written Communications settings panel for the current organization.
+ */
 final class CorrespondencePreferencesPresenter
 {
+    /**
+     * Render and register the form for role restrictions and recipient print order.
+     * @param PreferencesPresenter $page The preferences page that provides the Smarty context.
+     * @return string The rendered plugin settings form.
+     */
     public static function createForm(PreferencesPresenter $page): string
     {
         global $gCurrentOrgId, $gCurrentSession, $gDb, $gL10n;

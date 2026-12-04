@@ -18,10 +18,16 @@ require_once dirname(__DIR__, 2) . '/src/Correspondence.php';
 require_once dirname(__DIR__, 2) . '/src/RoleSelection.php';
 require_once dirname(__DIR__, 2) . '/src/Service/UpdateStepsCode.php';
 
+/**
+ * Checks role settings, permissions, and recipient selection against an installed Admidio database.
+ */
 final class CorrespondenceTest extends DatabaseTestCase
 {
     use PermissionContext;
 
+    /**
+     * Verify that importing a numeric legacy role name selects the role by its name.
+     */
     public function testLegacyImportStoresTheIdOfTheRoleWithTheNumericName(): void
     {
         $orgId = $GLOBALS['gCurrentOrgId'];
@@ -41,6 +47,9 @@ final class CorrespondenceTest extends DatabaseTestCase
         self::assertSame(array($legacy), array_map('intval', array_column($selected, 'rol_id')));
     }
 
+    /**
+     * Verify that list-view permissions alone do not allow exports from inactive roles.
+     */
     public function testInactiveRoleRequiresRoleAssignmentRight(): void
     {
         $orgId = $GLOBALS['gCurrentOrgId'];
@@ -63,6 +72,9 @@ final class CorrespondenceTest extends DatabaseTestCase
         });
     }
 
+    /**
+     * Verify export restrictions for ordinary role viewers and profile editors.
+     */
     public function testRoleDownloadsEnforceTheOrganizationExportPolicy(): void
     {
         $orgId = $GLOBALS['gCurrentOrgId'];
@@ -88,6 +100,9 @@ final class CorrespondenceTest extends DatabaseTestCase
         });
     }
 
+    /**
+     * Verify the date boundary and exclude rejoined users from former-member letters.
+     */
     public function testFormerRecipientsExcludeRejoinedMembersAndIncludeMembershipsEndingToday(): void
     {
         $orgId = $GLOBALS['gCurrentOrgId'];
@@ -110,7 +125,11 @@ final class CorrespondenceTest extends DatabaseTestCase
         });
     }
 
-    /** @dataProvider documentsFolderVisibility */
+    /**
+     * Verify that an unavailable document folder does not expose templates from the plugin directory.
+     * @param bool $public Whether the empty folder is readable by the test user.
+     * @dataProvider documentsFolderVisibility
+     */
     public function testUnavailableDocumentsFolderDoesNotExposeBundledTemplates(bool $public): void
     {
         $orgId = $GLOBALS['gCurrentOrgId'];
@@ -134,11 +153,20 @@ final class CorrespondenceTest extends DatabaseTestCase
         });
     }
 
+    /**
+     * Provide inaccessible and accessible-but-empty folder scenarios.
+     * @return array<string,array{bool}> Whether the folder is public for each scenario.
+     */
     public static function documentsFolderVisibility(): array
     {
         return array('restricted' => array(false), 'readable but empty' => array(true));
     }
 
+    /**
+     * Assert that requesting recipients raises the standard access-denied exception.
+     * @param int $roleId The role whose export is requested.
+     * @param bool $activeRole Whether the role selection is restricted to active roles.
+     */
     private function assertExportDenied(int $roleId, bool $activeRole): void
     {
         try {
@@ -149,6 +177,13 @@ final class CorrespondenceTest extends DatabaseTestCase
         }
     }
 
+    /**
+     * Create a user who inherits the specified permissions from a role.
+     * @param AdmidioTestFixture $fixture The fixture builder for users and roles.
+     * @param string $name The unique name fragment used for the user and permission role.
+     * @param array<string,int> $rights Role right columns mapped to their values.
+     * @return User The user loaded in the current organization.
+     */
     private function createActor(AdmidioTestFixture $fixture, string $name, array $rights): User
     {
         $orgId = $GLOBALS['gCurrentOrgId'];
@@ -159,6 +194,15 @@ final class CorrespondenceTest extends DatabaseTestCase
         return $this->loadUserInOrganization($userId, $orgId);
     }
 
+    /**
+     * Create a named recipient with an explicit membership period.
+     * @param AdmidioTestFixture $fixture The fixture builder for users and membership periods.
+     * @param int $roleId The role to assign.
+     * @param string $name The recipient's last name and login suffix.
+     * @param string $begin The first membership day in YYYY-MM-DD format.
+     * @param string $end The first day without membership in YYYY-MM-DD format.
+     * @return int The new user's ID.
+     */
     private function addRecipient(AdmidioTestFixture $fixture, int $roleId, string $name, string $begin, string $end): int
     {
         $userId = $fixture->createAndSaveUser('letter-' . strtolower($name), '')['usr_id'];

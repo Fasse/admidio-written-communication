@@ -12,11 +12,19 @@ use Admidio\Infrastructure\Utils\StringUtils;
 use Admidio\Roles\Entity\Membership;
 use Admidio\Users\Entity\User;
 
+/**
+ * Resolves plugin access, available templates, and recipient data for the current organization.
+ */
 final class Correspondence
 {
     public const ID = 'written-communication';
     public const PREVIOUS_ID = 'written_communications';
 
+    /**
+     * Require an authenticated user with access to the enabled plugin.
+     * @return Plugin The plugin whose settings apply to the current organization.
+     * @throws Exception If the plugin is unavailable or access is denied.
+     */
     public static function requireAccess(): Plugin
     {
         global $gCurrentOrgId, $gCurrentUser, $gDb, $gValidLogin;
@@ -37,12 +45,20 @@ final class Correspondence
         throw new Exception('SYS_NO_RIGHTS');
     }
 
+    /**
+     * Get the shared template directory relative to the Admidio installation root.
+     * @return string The directory path including the configured data directory.
+     */
     public static function sharedTemplateDirectory(): string
     {
         return FOLDER_DATA . '/written-communications';
     }
 
-    /** Available template IDs and their absolute paths. */
+    /**
+     * Find usable templates from the first available source for the current organization.
+     * @return array<string,string> Template IDs mapped to absolute file paths.
+     * @throws Exception If the template lookup fails for a reason other than folder visibility or absence.
+     */
     public static function templates(): array
     {
         global $gDb, $gCurrentOrgId, $gCurrentOrganization;
@@ -103,12 +119,22 @@ final class Correspondence
         return $templates;
     }
 
+    /**
+     * Check the extension and exclude hidden files and Office lock files.
+     * @param string $filename The base name of a candidate template.
+     * @return bool Whether the file name is eligible for template lookup.
+     */
     private static function isTemplateFilename(string $filename): bool
     {
         return !str_starts_with($filename, '~$') && !str_starts_with($filename, '.')
             && in_array(strtolower(pathinfo($filename, PATHINFO_EXTENSION)), array('docx', 'dotx', 'odt', 'ott'), true);
     }
 
+    /**
+     * List roles in scope whose membership lists and member profiles the current user may view.
+     * @param bool $active True for active roles, or false for inactive roles.
+     * @return array<int,string> Role IDs mapped to display labels.
+     */
     public static function roles(bool $active): array
     {
         global $gDb, $gCurrentOrgId, $gCurrentUser;
@@ -137,6 +163,10 @@ final class Correspondence
         return $roles;
     }
 
+    /**
+     * Check the current organization's list export policy for the current user.
+     * @return bool Whether role-based letters may be downloaded.
+     */
     public static function canExportRoleRecipients(): bool
     {
         global $gCurrentUser, $gSettingsManager;
@@ -148,6 +178,12 @@ final class Correspondence
         };
     }
 
+    /**
+     * Read a profile field as plain text if the current user may view it.
+     * @param User $user The recipient whose profile is being read.
+     * @param string $field The internal profile field name.
+     * @return string The visible field value, or an empty string if unavailable.
+     */
     public static function profileValue(User $user, string $field): string
     {
         global $gCurrentUser, $gProfileFields;
@@ -158,7 +194,16 @@ final class Correspondence
         return htmlspecialchars_decode((string)$user->getValue($field), ENT_QUOTES | ENT_HTML5);
     }
 
-    /** @return list<array<string,string>> */
+    /**
+     * Build authorized recipient values in print order for one role.
+     * @param int $role The selected role ID.
+     * @param int $status The membership filter (0 for active, 1 for former, and 2 for both).
+     * @param bool $activeRole Whether the selected role itself must be active.
+     * @param array<string,string> $fields Custom placeholder names mapped to internal profile field names.
+     * @param string $sortField The internal name of a numeric profile field, or an empty string to sort by name.
+     * @return list<array<string,string>> One map of placeholder values per recipient.
+     * @throws Exception If export is denied, the filter is invalid, or no recipients match.
+     */
     public static function recipients(int $role, int $status, bool $activeRole, array $fields, string $sortField): array
     {
         global $gDb, $gProfileFields, $gCurrentUser;
@@ -214,12 +259,19 @@ final class Correspondence
         return array_column($recipients, 'values');
     }
 
+    /**
+     * Load local configuration for the current and previous plugin IDs.
+     * @return array<string,mixed> Legacy variables, with current plugin values taking precedence.
+     */
     public static function legacySettings(): array
     {
         return array_replace(LegacyConfig::read(self::PREVIOUS_ID), LegacyConfig::read(self::ID));
     }
 
-    /** The optional maps stay in the local configuration because their text can exceed a preference's length. */
+    /**
+     * Read the custom placeholder maps from local configuration, where long text can be stored.
+     * @return array{array<string,string>, array<string,string>} Profile field mappings followed by fixed text values.
+     */
     public static function placeholderSettings(): array
     {
         $legacy = self::legacySettings();

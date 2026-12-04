@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * Validates the session-backed letter form and streams the generated document.
+ *
+ * The active_role query parameter selects active roles (default) or inactive roles.
+ * The POST form provides adm_csrf_token, plg_wc_template, and the sender and recipient options.
+ * sender_user uses profile data for the sender. recipient_mode uses a manual recipient.
+ * role_select and show_members identify the role and membership filter for role-based letters.
+ * The plg_wc_sender_* and plg_wc_recipient_* fields supply manual addresses.
+ * plg_wc_subject and plg_wc_editor supply the subject and letter body.
+ */
+
 use Admidio\Infrastructure\Exception;
 use Admidio\Infrastructure\Utils\FileSystemUtils;
 use Admidio\UI\Presenter\FormPresenter;
@@ -42,6 +53,11 @@ try {
         throw new Exception('SYS_FILE_NOT_EXIST');
     }
 
+    /**
+     * Convert the corresponding manual address inputs into document placeholder values.
+     * @param string $prefix The placeholder prefix, either Sender or Recipient.
+     * @return array<string,string> Address fields keyed by placeholder name.
+     */
     $address = static function (string $prefix) use ($values): array {
         $address = array();
         foreach (array('Organization', 'Name', 'Street', 'Postcode', 'City') as $field) {

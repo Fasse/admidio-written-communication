@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * Registers the plugin's organization preferences panel through Admidio's plugin loader.
+ */
+
 use Admidio\Hooks\Hooks;
 use Admidio\Infrastructure\Plugins\PluginPanel;
 use Admidio\Infrastructure\Plugins\PluginRegistry;
@@ -18,6 +22,11 @@ if ($plugin === null) {
 
 Hooks::addFilter(
     PluginPanel::HOOK,
+    /**
+     * Add the Written Communications panel to the available preference panels.
+     * @param list<array<string,mixed>> $panels Panels collected so far.
+     * @return list<array<string,mixed>> The panels with the plugin panel appended.
+     */
     static function (array $panels) use ($plugin): array {
         global $gL10n;
 

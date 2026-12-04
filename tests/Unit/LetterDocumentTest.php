@@ -13,9 +13,16 @@ require_once dirname(__DIR__, 2) . '/src/DocumentNumbering.php';
 require_once dirname(__DIR__, 2) . '/src/LetterDocument.php';
 require_once dirname(__DIR__, 2) . '/src/OpenDocumentLetter.php';
 
+/**
+ * Checks generated Word and OpenDocument package contents using the bundled examples.
+ */
 final class LetterDocumentTest extends TestCase
 {
-    /** @dataProvider demoTemplates */
+    /**
+     * Verify that a Word template preserves editor formatting and separates each recipient's lists.
+     * @param string $template The absolute path of a bundled Word template.
+     * @dataProvider demoTemplates
+     */
     public function testRendersRichTextForEachRecipient(string $template): void
     {
         self::assertSame('docx', LetterDocument::downloadExtension($template));
@@ -66,6 +73,9 @@ final class LetterDocumentTest extends TestCase
         }
     }
 
+    /**
+     * Verify that Word output keeps inline breaks and blank paragraphs with the expected spacing.
+     */
     public function testPreservesLineBreaksWithoutExtraParagraphSpacing(): void
     {
         $output = LetterDocument::create(
@@ -91,6 +101,9 @@ final class LetterDocumentTest extends TestCase
         }
     }
 
+    /**
+     * Verify that bookmarks, links, and field references remain local to each generated letter.
+     */
     public function testWordBookmarksAndReferencesStayWithinEachRecipientLetter(): void
     {
         $temporary = tempnam(sys_get_temp_dir(), 'admidio-bookmarks-');
@@ -158,7 +171,11 @@ final class LetterDocumentTest extends TestCase
         }
     }
 
-    /** @dataProvider openDocumentTemplates */
+    /**
+     * Verify that OpenDocument output preserves template styles and imports formatted editor content for each recipient.
+     * @param string $template The absolute path of a bundled OpenDocument template.
+     * @dataProvider openDocumentTemplates
+     */
     public function testRendersOpenDocumentLetters(string $template): void
     {
         self::assertSame('odt', LetterDocument::downloadExtension($template));
@@ -207,6 +224,12 @@ final class LetterDocumentTest extends TestCase
         }
     }
 
+    /**
+     * Read a Word package part and register its namespace for assertions.
+     * @param ZipArchive $archive The open generated document.
+     * @param string $part The internal archive path of the XML part.
+     * @return DOMXPath The XPath context for the parsed part.
+     */
     private static function readXml(ZipArchive $archive, string $part): DOMXPath
     {
         $document = new DOMDocument();
@@ -216,6 +239,10 @@ final class LetterDocumentTest extends TestCase
         return $xpath;
     }
 
+    /**
+     * Provide the bundled Word templates for the document generation tests.
+     * @return iterable<string,array{string}> Template filenames mapped to their path arguments.
+     */
     public static function demoTemplates(): iterable
     {
         foreach (array('de', 'en') as $locale) {
@@ -224,6 +251,10 @@ final class LetterDocumentTest extends TestCase
         }
     }
 
+    /**
+     * Provide the bundled OpenDocument templates for the document generation tests.
+     * @return iterable<string,array{string}> Locales mapped to their template path arguments.
+     */
     public static function openDocumentTemplates(): iterable
     {
         foreach (array('de', 'en') as $locale) {

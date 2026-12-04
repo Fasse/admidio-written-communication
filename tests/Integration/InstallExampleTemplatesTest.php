@@ -15,8 +15,14 @@ use AdmidioPlugin\WrittenCommunication\Correspondence;
 use AdmidioPlugin\WrittenCommunication\Service\UpdateStepsCode;
 use ReflectionProperty;
 
+/**
+ * Exercises template provisioning through Admidio's plugin installer.
+ */
 final class InstallExampleTemplatesTest extends FilesystemTestCase
 {
+    /**
+     * Verify that installation copies the examples and a retry fills gaps without overwriting edited files.
+     */
     public function testInstallationCreatesTemplateDirectoryAndRerunPreservesExistingFiles(): void
     {
         $directory = $this->getTestDataRoot() . '/written-communications';
