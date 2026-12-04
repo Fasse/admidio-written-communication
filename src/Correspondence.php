@@ -63,7 +63,7 @@ final class Correspondence
                 }
             }
         } else {
-            foreach (glob($plugin->path . '/docx-templates/*') ?: array() as $path) {
+            foreach (glob($plugin->path . '/letter-templates/*') ?: array() as $path) {
                 $filename = basename($path);
                 if (is_file($path) && self::isTemplateFilename($filename)) {
                     $templates[hash('sha256', $filename)] = $path;

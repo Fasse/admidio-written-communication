@@ -18,7 +18,7 @@ Existing settings stored as role names are resolved per organization. If this ve
 
 ## Letter templates
 
-Start with a DOTX or OTT example in `docx-templates/`, or create a template in Word or LibreOffice Writer.
+Start with a DOTX or OTT example in `letter-templates/`, or create a template in Word or LibreOffice Writer.
 
 1. Type or paste each placeholder as ordinary text in the document body. Include the dollar sign and braces, and match the capitalization exactly. For example, type `Subject: ${Subject}` to place the subject next to a fixed label.
 2. Put `${Communication}` in its own paragraph to insert the formatted text from the letter editor. Use **Enter** before and after the placeholder to give it a dedicated paragraph.
@@ -72,7 +72,7 @@ For a local installation test, build the ZIP from the plugin directory after ins
 package_dir=$(mktemp -d)
 zip -qr "$package_dir/written-communication-5.0.0.zip" \
     plugin.json plugin.php composer.json composer.lock LICENSE README.md \
-    db_scripts docx-templates languages modules src templates vendor \
+    db_scripts letter-templates languages modules src templates vendor \
     -x '*/.DS_Store' '*/~$*'
 ```
 

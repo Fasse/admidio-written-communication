@@ -69,7 +69,7 @@ final class LetterDocumentTest extends TestCase
     public function testPreservesLineBreaksWithoutExtraParagraphSpacing(): void
     {
         $output = LetterDocument::create(
-            dirname(__DIR__, 2) . '/docx-templates/example-letter-de.dotx',
+            dirname(__DIR__, 2) . '/letter-templates/example-letter-de.dotx',
             '<p>First line</p><p>Second line<br>Third line</p><p><br></p><p>After the blank line</p>',
             array(),
             array(array('Recipient_Street' => 'First street'))
@@ -152,7 +152,7 @@ final class LetterDocumentTest extends TestCase
     public static function demoTemplates(): iterable
     {
         foreach (array('de', 'en') as $locale) {
-            $template = dirname(__DIR__, 2) . '/docx-templates/example-letter-' . $locale . '.dotx';
+            $template = dirname(__DIR__, 2) . '/letter-templates/example-letter-' . $locale . '.dotx';
             yield basename($template) => array($template);
         }
     }
@@ -160,7 +160,7 @@ final class LetterDocumentTest extends TestCase
     public static function openDocumentTemplates(): iterable
     {
         foreach (array('de', 'en') as $locale) {
-            yield $locale => array(dirname(__DIR__, 2) . '/docx-templates/example-letter-' . $locale . '.ott');
+            yield $locale => array(dirname(__DIR__, 2) . '/letter-templates/example-letter-' . $locale . '.ott');
         }
     }
 }
