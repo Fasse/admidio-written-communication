@@ -36,10 +36,13 @@ try {
                 array(SecurityUtils::encodeHTML(ltrim(Correspondence::sharedTemplateDirectory(), '/'))))
         ));
     $form->addCheckbox('sender_user', $gL10n->get('PLG_WC_ADDRESS_USER'), true);
-    $form->addCheckbox('recipient_mode', $gL10n->get('PLG_WC_INDIVIDUAL_RECIPIENT'));
-    $roles = array_map(SecurityUtils::encodeHTML(...), Correspondence::roles($activeRole));
+    $canExportRoleRecipients = Correspondence::canExportRoleRecipients();
+    $page->assignSmartyVariable('canExportRoleRecipients', $canExportRoleRecipients);
+    $form->addCheckbox('recipient_mode', $gL10n->get('PLG_WC_INDIVIDUAL_RECIPIENT'), !$canExportRoleRecipients);
+    $roles = $canExportRoleRecipients ? array_map(SecurityUtils::encodeHTML(...), Correspondence::roles($activeRole)) : array();
     $form->addSelectBox('role_select', $gL10n->get('SYS_ROLE'), $roles,
-        array('property' => FormPresenter::FIELD_REQUIRED, 'firstEntry' => $gL10n->get('SYS_PLEASE_CHOOSE')));
+        array('property' => $canExportRoleRecipients ? FormPresenter::FIELD_REQUIRED : FormPresenter::FIELD_DEFAULT,
+            'firstEntry' => $gL10n->get('SYS_PLEASE_CHOOSE')));
     $form->addSelectBox('show_members', $gL10n->get('SYS_CONFIGURATION'), array(
         $gL10n->get('SYS_ACTIVE_MEMBERS'),
         $gL10n->get('SYS_FORMER_MEMBERS'),

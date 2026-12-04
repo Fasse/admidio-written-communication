@@ -7,7 +7,10 @@ use Admidio\Infrastructure\Language;
 
 final class RoleSelection
 {
-    public const SETTING = 'written_communication_roles';
+    public const SETTING = 'written_communication_role_ids';
+    public const LEGACY_SETTING = 'written_communication_roles';
+    // Distinguish an existing installation from an administrator explicitly clearing the new selection.
+    public const LEGACY_DEFAULT = array('legacy');
 
     public static function available(Database $database, int $organizationId): array
     {
@@ -21,8 +24,17 @@ final class RoleSelection
         )->fetchAll();
     }
 
-    /** Resolve role IDs and unambiguous legacy names in the current organization. */
-    public static function resolve(array $selection, array $roles): array
+    public static function configured(array $settings, array $roles): array
+    {
+        if ($settings[self::SETTING] === self::LEGACY_DEFAULT) {
+            return self::resolve($settings[self::LEGACY_SETTING], $roles);
+        }
+
+        return array_values(array_intersect_key(array_column($roles, null, 'rol_id'), array_flip($settings[self::SETTING])));
+    }
+
+    /** Resolve stored selections from before the dedicated role-ID setting. */
+    public static function resolve(array $selection, array $roles, bool $legacyNamesOnly = false): array
     {
         $byId = array_column($roles, null, 'rol_id');
         $byName = array();
@@ -36,8 +48,12 @@ final class RoleSelection
             if ($value === '') {
                 continue;
             }
-            if (ctype_digit($value)) {
+            if (!$legacyNamesOnly && ctype_digit($value)) {
+                $matches = $byName[$value] ?? array();
                 $role = $byId[$value] ?? null;
+                if ($matches !== array() && (count($matches) !== 1 || $matches[0] !== $role)) {
+                    $role = null;
+                }
             } else {
                 $matches = $byName[$value] ?? array();
                 if ($matches === array()) {

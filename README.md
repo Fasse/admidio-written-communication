@@ -10,11 +10,11 @@ Open the letter form from **Extensions** or at `plugins/written-communication/mo
 
 ## Settings and upgrade
 
-The plugin manager controls role restrictions and the optional numeric printing order. Select the allowed roles and enable the restriction to apply them. The plugin stores numeric role IDs, as the Birthday plugin does. An empty selection with the restriction enabled denies access. Enter the internal name of a numeric profile field to sort form letters by its value, followed by last name and first name. Form letters use the current user's role, former membership and profile field permissions.
+The plugin manager controls role restrictions and the optional numeric printing order. Select the allowed roles and enable the restriction to apply them. The plugin stores role IDs separately from legacy selections. An empty selection with the restriction enabled denies access. Enter the internal name of a numeric profile field to sort form letters by its value, followed by last name and first name. Form letters use the organization's **Export lists** setting and the current user's role, former membership and profile field permissions. Manual letters are available independently of the export setting.
 
 When the manager replaces a legacy plugin, its installation imports `$plg_wc_roleAccess`, `$plg_wc_roleArray` and `$plg_wc_printingSequenceFieldName` from the old configuration. If the earlier Admidio 6 package with ID `written_communications` was installed, the new installation copies its three saved settings for each organization. Enable the new ID and use its new menu entry. The old component and its files can be removed separately after checking the new installation. Copy any local placeholder configuration to the new plugin's `config.legacy.php` before removing the old plugin.
 
-Existing settings stored as role names are resolved per organization. If this version (5.0.0) is already installed, open and save its settings in each organization to persist the numeric role IDs. Names that do not identify a single active role must be selected manually.
+Existing settings are resolved per organization. If this version (5.0.0) is already installed, review and save its settings in each organization to persist the role IDs. Where a legacy number matches both a role name and an unrelated role ID, select the intended role explicitly.
 
 ## Letter templates
 
@@ -24,7 +24,7 @@ Put shared templates directly in `adm_my_files/written-communication/`. For temp
 
 The letter form uses the following sources in order.
 
-1. The organization's `MSWord_Templates` folder under **Documents & Files**, when present. Its folder and file permissions apply.
+1. The organization's `MSWord_Templates` folder under **Documents & Files**, when it contains supported files the current user can access. Its folder and file permissions apply.
 2. The current organization's short-name subfolder, when it contains supported files.
 3. The shared folder, when it contains supported files directly in that folder.
 4. The bundled examples in `letter-templates/`.

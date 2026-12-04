@@ -37,7 +37,11 @@ final class UpdateStepsCode
             foreach ($defaults as $suffix => $default) {
                 $previousName = Correspondence::PREVIOUS_ID . '_' . $suffix;
                 $value = $settings->has($previousName) ? $settings->getString($previousName) : $default;
-                if ($value !== null) {
+                if ($suffix === 'roles' && $value !== null) {
+                    $names = is_array($value) ? $value : explode(',', $value);
+                    $roles = RoleSelection::resolve($names, RoleSelection::available(self::$db, (int)$organizationId), true);
+                    $values[RoleSelection::SETTING] = array_column($roles, 'rol_id');
+                } elseif ($value !== null) {
                     $values['written_communication_' . $suffix] = is_array($value) ? $value : (string)$value;
                 }
             }
@@ -56,11 +60,14 @@ final class UpdateStepsCode
         foreach ($organizations as $organizationId) {
             $organization = new Organization(self::$db, (int)$organizationId);
             $settings = $organization->getSettingsManager();
-            if (!$settings->has(RoleSelection::SETTING)) {
+            if (!$settings->has(RoleSelection::LEGACY_SETTING)
+                || ($settings->has(RoleSelection::SETTING)
+                    && $settings->getString(RoleSelection::SETTING) !== implode(',', RoleSelection::LEGACY_DEFAULT))) {
                 continue;
             }
 
-            $roles = RoleSelection::resolve(explode(',', $settings->getString(RoleSelection::SETTING)), RoleSelection::available(self::$db, (int)$organizationId));
+            $roles = RoleSelection::resolve(explode(',', $settings->getString(RoleSelection::LEGACY_SETTING)),
+                RoleSelection::available(self::$db, (int)$organizationId));
             $settings->set(RoleSelection::SETTING, array_column($roles, 'rol_id'));
         }
         $gSettingsManager?->resetAll();

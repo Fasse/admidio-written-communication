@@ -25,6 +25,12 @@
             "label": "PLG_WC_ROLES",
             "description": "PLG_WC_ROLES_DESC"
         },
+        "written_communication_role_ids": {
+            "type": "array",
+            "default": ["legacy"],
+            "label": "PLG_WC_ROLES",
+            "description": "PLG_WC_ROLES_DESC"
+        },
         "written_communication_sort_field": {
             "type": "string",
             "default": "",

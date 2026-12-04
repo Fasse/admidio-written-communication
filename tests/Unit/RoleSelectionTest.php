@@ -9,6 +9,25 @@ require_once dirname(__DIR__, 2) . '/src/RoleSelection.php';
 
 final class RoleSelectionTest extends TestCase
 {
+    public function testNumericLegacyNamesCannotGrantAccessToAnUnrelatedRole(): void
+    {
+        $roles = array(
+            array('rol_id' => 12, 'rol_name' => 'General members'),
+            array('rol_id' => 19, 'rol_name' => '12')
+        );
+        $settings = array(RoleSelection::LEGACY_SETTING => array('12'), RoleSelection::SETTING => RoleSelection::LEGACY_DEFAULT);
+
+        self::assertSame(array(19), array_column(RoleSelection::resolve(array('12'), $roles, true), 'rol_id'));
+        self::assertSame(array(), RoleSelection::configured($settings, $roles));
+
+        $settings[RoleSelection::SETTING] = array('12');
+        self::assertSame(array(12), array_column(RoleSelection::configured($settings, $roles), 'rol_id'));
+
+        $settings[RoleSelection::LEGACY_SETTING] = array('19');
+        $settings[RoleSelection::SETTING] = array();
+        self::assertSame(array(), RoleSelection::configured($settings, $roles));
+    }
+
     public function testResolvesIdsAndUnambiguousLegacySelections(): void
     {
         $language = $GLOBALS['gL10n'] ?? null;

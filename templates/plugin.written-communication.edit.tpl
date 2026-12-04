@@ -15,7 +15,9 @@
         <div class="card-header">{$l10n->get('PLG_WC_SELECTION')}</div>
         <div class="card-body">
             {include 'sys-template-parts/form.checkbox.tpl' data=$elements['sender_user']}
-            {include 'sys-template-parts/form.checkbox.tpl' data=$elements['recipient_mode']}
+            <div{if !$canExportRoleRecipients} hidden{/if}>
+                {include 'sys-template-parts/form.checkbox.tpl' data=$elements['recipient_mode']}
+            </div>
         </div>
     </div>
     <div id="plg_wc_sender_manual" class="card admidio-field-group">
@@ -28,7 +30,7 @@
             {include 'sys-template-parts/form.input.tpl' data=$elements['plg_wc_sender_city']}
         </div>
     </div>
-    <div id="plg_wc_recipient_role" class="card admidio-field-group">
+    <div id="plg_wc_recipient_role" class="card admidio-field-group"{if !$canExportRoleRecipients} hidden{/if}>
         <div class="card-header">{$l10n->get('SYS_ROLE')}</div>
         <div class="card-body">
             {include 'sys-template-parts/form.select.tpl' data=$elements['role_select']}

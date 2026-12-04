@@ -5,6 +5,7 @@ namespace AdmidioPlugin\WrittenCommunication;
 use Admidio\Infrastructure\Exception;
 use DOMDocument;
 use DOMElement;
+use DOMNode;
 use DOMXPath;
 use HTMLPurifier;
 use HTMLPurifier_Config;
@@ -186,6 +187,90 @@ final class LetterDocument
         return $message;
     }
 
+    private static function renumberBookmarks(DOMXPath $xpath, DOMNode $page, array &$usedIds, array &$usedNames,
+        int &$nextBookmark): void
+    {
+        $ids = array();
+        $names = array();
+        foreach ($xpath->query('.//w:bookmarkStart', $page) as $start) {
+            $oldId = $start->getAttributeNS(self::WORD_NS, 'id');
+            $oldName = $start->getAttributeNS(self::WORD_NS, 'name');
+            do {
+                $id = (string)++$nextBookmark;
+                $name = (str_starts_with($oldName, '_') ? '_' : '') . 'WCBookmark' . $id;
+            } while (isset($usedIds[$id]) || isset($usedNames[strtolower($name)]));
+
+            $ids[$oldId] = $id;
+            $names[strtolower($oldName)] = $name;
+            $usedIds[$id] = $usedNames[strtolower($name)] = true;
+            $start->setAttributeNS(self::WORD_NS, 'w:id', $id);
+            $start->setAttributeNS(self::WORD_NS, 'w:name', $name);
+        }
+        if ($ids === array()) {
+            return;
+        }
+
+        foreach ($xpath->query('.//w:bookmarkEnd', $page) as $end) {
+            $oldId = $end->getAttributeNS(self::WORD_NS, 'id');
+            if (isset($ids[$oldId])) {
+                $end->setAttributeNS(self::WORD_NS, 'w:id', $ids[$oldId]);
+            }
+        }
+        foreach ($xpath->query('.//w:hyperlink[@w:anchor]', $page) as $link) {
+            $anchor = strtolower($link->getAttributeNS(self::WORD_NS, 'anchor'));
+            if (isset($names[$anchor])) {
+                $link->setAttributeNS(self::WORD_NS, 'w:anchor', $names[$anchor]);
+            }
+        }
+        foreach ($xpath->query('.//w:fldSimple[@w:instr]', $page) as $field) {
+            $field->setAttributeNS(self::WORD_NS, 'w:instr',
+                self::renameBookmarkInInstruction($field->getAttributeNS(self::WORD_NS, 'instr'), $names));
+        }
+
+        // A complex field can split its instruction across multiple runs or contain nested fields.
+        $fields = array();
+        foreach ($xpath->query('.//w:fldChar | .//w:instrText', $page) as $node) {
+            $type = $node->getAttributeNS(self::WORD_NS, 'fldCharType');
+            if ($type === 'begin') {
+                $fields[] = array();
+            } elseif ($fields !== array()) {
+                $fieldIndex = array_key_last($fields);
+                if ($type === 'separate' || $type === 'end') {
+                    $parts = $fields[$fieldIndex] ?? array();
+                    if ($parts !== array()) {
+                        $instruction = implode('', array_map(static fn (DOMElement $part): string => $part->textContent, $parts));
+                        $updated = self::renameBookmarkInInstruction($instruction, $names);
+                        if ($instruction !== $updated) {
+                            foreach ($parts as $index => $part) {
+                                $part->textContent = $index === 0 ? $updated : '';
+                            }
+                            $parts[0]->setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve');
+                        }
+                    }
+                    if ($type === 'separate') {
+                        $fields[$fieldIndex] = null;
+                    } else {
+                        array_pop($fields);
+                    }
+                } elseif ($node->localName === 'instrText' && $fields[$fieldIndex] !== null) {
+                    $fields[$fieldIndex][] = $node;
+                }
+            }
+        }
+    }
+
+    private static function renameBookmarkInInstruction(string $instruction, array $names): string
+    {
+        return preg_replace_callback(
+            '/^(\s*(?:REF|PAGEREF|NOTEREF)\s+|\s*HYPERLINK\s+\\\\l\s+)("([^"]+)"|[^\s\\\\"]+)/i',
+            static function (array $match) use ($names): string {
+                $name = $names[strtolower($match[3] ?? $match[2])] ?? null;
+                return $name === null ? $match[0] : $match[1] . (isset($match[3]) ? '"' . $name . '"' : $name);
+            },
+            $instruction
+        );
+    }
+
     private static function merge(string $xml, DOMDocument $message, array $common, array $recipients, array $listIds): string
     {
         // Word can distribute a placeholder across several text runs in the same paragraph.
@@ -210,6 +295,13 @@ final class LetterDocument
         $messageParts = self::xpath($message)->query('/w:document/w:body/*[not(self::w:sectPr)]');
         $messageText = implode("\n", array_map(static fn (DOMElement $part): string => $part->textContent,
             iterator_to_array($messageParts)));
+        $bookmarkIds = array();
+        $bookmarkNames = array();
+        foreach ($xpath->query('.//w:bookmarkStart | .//w:bookmarkEnd', $letter) as $bookmark) {
+            $bookmarkIds[$bookmark->getAttributeNS(self::WORD_NS, 'id')] = true;
+            $bookmarkNames[strtolower($bookmark->getAttributeNS(self::WORD_NS, 'name'))] = true;
+        }
+        $nextBookmark = 0;
         foreach ($recipients as $index => $recipient) {
             if ($index > 0) {
                 $paragraph = $template->createElementNS(self::WORD_NS, 'w:p');
@@ -220,6 +312,9 @@ final class LetterDocument
             }
 
             $page = $letter->cloneNode(true);
+            if ($index > 0) {
+                self::renumberBookmarks($xpath, $page, $bookmarkIds, $bookmarkNames, $nextBookmark);
+            }
             $values = array('Recipient_Address' => $recipient['Recipient_Street'], 'Communication' => $messageText)
                 + $recipient + $common;
             if ($messageParts->length > 0) {

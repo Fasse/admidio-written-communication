@@ -22,7 +22,7 @@ final class CorrespondencePreferencesPresenter
         $panel = PluginPanel::normalizeId($plugin->id);
         $values = $plugin->getSettingValues();
         $roles = RoleSelection::available($gDb, $gCurrentOrgId);
-        $selected = RoleSelection::resolve($values[RoleSelection::SETTING], $roles);
+        $selected = RoleSelection::configured($values, $roles);
         $options = array();
         foreach ($roles as $role) {
             $label = Language::translateIfTranslationStrId($role['cat_name']) . ' – '

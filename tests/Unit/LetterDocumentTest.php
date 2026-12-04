@@ -91,6 +91,73 @@ final class LetterDocumentTest extends TestCase
         }
     }
 
+    public function testWordBookmarksAndReferencesStayWithinEachRecipientLetter(): void
+    {
+        $temporary = tempnam(sys_get_temp_dir(), 'admidio-bookmarks-');
+        $template = $temporary . '.dotx';
+        rename($temporary, $template);
+        $archive = new ZipArchive();
+        try {
+            copy(dirname(__DIR__, 2) . '/letter-templates/example-letter-en.dotx', $template);
+            self::assertTrue($archive->open($template));
+            $archive->addFromString('word/document.xml', <<<'XML'
+                <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:body>
+                    <w:p>
+                      <w:bookmarkStart w:id="7" w:name="LetterStart"/>
+                      <w:r><w:t>Recipient</w:t></w:r>
+                      <w:bookmarkEnd w:id="7"/>
+                    </w:p>
+                    <w:p>
+                      <w:hyperlink w:anchor="LetterStart"><w:r><w:t>Go to recipient</w:t></w:r></w:hyperlink>
+                      <w:fldSimple w:instr=' PAGEREF "LetterStart" \h '><w:r><w:t>1</w:t></w:r></w:fldSimple>
+                      <w:r><w:fldChar w:fldCharType="begin"/></w:r>
+                      <w:r><w:instrText xml:space="preserve"> REF Letter</w:instrText></w:r>
+                      <w:r><w:instrText xml:space="preserve">Start \h </w:instrText></w:r>
+                      <w:r><w:fldChar w:fldCharType="separate"/></w:r>
+                      <w:r><w:t>Recipient</w:t></w:r>
+                      <w:r><w:fldChar w:fldCharType="end"/></w:r>
+                    </w:p>
+                  </w:body>
+                </w:document>
+                XML);
+            self::assertTrue($archive->close());
+            $output = LetterDocument::create($template, '', array(), array_fill(0, 3, array('Recipient_Street' => '')));
+            try {
+                self::assertTrue($archive->open($output));
+                $document = self::readXml($archive, 'word/document.xml');
+                $archive->close();
+                $starts = $document->query('//w:bookmarkStart');
+                self::assertCount(3, $starts);
+                $names = array();
+                $ids = array();
+                foreach ($starts as $start) {
+                    $namespace = $start->namespaceURI;
+                    $name = $start->getAttributeNS($namespace, 'name');
+                    $id = $start->getAttributeNS($namespace, 'id');
+                    $names[] = $name;
+                    $ids[] = $id;
+                    $paragraph = $start->parentNode;
+                    self::assertSame($id, $document->evaluate('string(w:bookmarkEnd/@w:id)', $paragraph));
+                    $references = $document->query('following-sibling::w:p[w:hyperlink][1]', $paragraph)->item(0);
+                    self::assertSame($name, $document->evaluate('string(w:hyperlink/@w:anchor)', $references));
+                    self::assertSame(' PAGEREF "' . $name . '" \h ', $document->evaluate('string(w:fldSimple/@w:instr)', $references));
+                    $instruction = '';
+                    foreach ($document->query('w:r/w:instrText', $references) as $part) {
+                        $instruction .= $part->textContent;
+                    }
+                    self::assertSame(' REF ' . $name . ' \h ', $instruction);
+                }
+                self::assertCount(3, array_unique($names));
+                self::assertCount(3, array_unique($ids));
+            } finally {
+                unlink($output);
+            }
+        } finally {
+            unlink($template);
+        }
+    }
+
     /** @dataProvider openDocumentTemplates */
     public function testRendersOpenDocumentLetters(string $template): void
     {

@@ -30,12 +30,9 @@ final class Correspondence
         if (!$settings['written_communication_restrict_roles']) {
             return $plugin;
         }
-        $selection = $settings[RoleSelection::SETTING];
-        if ($selection !== array()) {
-            $roles = RoleSelection::resolve($selection, RoleSelection::available($gDb, $gCurrentOrgId));
-            if (array_intersect(array_column($roles, 'rol_id'), $gCurrentUser->getRoleMemberships()) !== array()) {
-                return $plugin;
-            }
+        $roles = RoleSelection::configured($settings, RoleSelection::available($gDb, $gCurrentOrgId));
+        if (array_intersect(array_column($roles, 'rol_id'), $gCurrentUser->getRoleMemberships()) !== array()) {
+            return $plugin;
         }
         throw new Exception('SYS_NO_RIGHTS');
     }
@@ -62,13 +59,20 @@ final class Correspondence
         $templates = array();
         if ($folder !== false) {
             $directory = new Folder($gDb);
-            $directory->getFolderForDownload($folder);
-            foreach ($directory->getFilesWithProperties() as $file) {
-                if ($file['fil_exists'] && self::isTemplateFilename($file['fil_name'])) {
-                    $templates[hash('sha256', $file['fil_name'])] = $directory->getFullFolderPath() . '/' . $file['fil_name'];
+            try {
+                $directory->getFolderForDownload($folder);
+                foreach ($directory->getFilesWithProperties() as $file) {
+                    if ($file['fil_exists'] && self::isTemplateFilename($file['fil_name'])) {
+                        $templates[hash('sha256', 'document:' . $file['fil_uuid'])] = $directory->getFullFolderPath() . '/' . $file['fil_name'];
+                    }
+                }
+            } catch (Exception $exception) {
+                if (!in_array($exception->getTranslationId(), array('SYS_FOLDER_NO_RIGHTS', 'SYS_FOLDER_NOT_FOUND'), true)) {
+                    throw $exception;
                 }
             }
-        } else {
+        }
+        if ($templates === array()) {
             $sharedDirectory = ADMIDIO_PATH . self::sharedTemplateDirectory();
             $directories = array($sharedDirectory, $plugin->path . '/letter-templates');
             $shortname = (string)$gCurrentOrganization->getValue('org_shortname', 'database');
@@ -81,7 +85,7 @@ final class Correspondence
                 foreach (glob($directory . '/*') ?: array() as $path) {
                     $filename = basename($path);
                     if (is_file($path) && self::isTemplateFilename($filename)) {
-                        $templates[hash('sha256', $filename)] = $path;
+                        $templates[hash('sha256', 'file:' . $path)] = $path;
                     }
                 }
                 if ($templates !== array()) {
@@ -101,6 +105,10 @@ final class Correspondence
     public static function roles(bool $active): array
     {
         global $gDb, $gCurrentOrgId, $gCurrentUser;
+
+        if (!$active && !$gCurrentUser->checkRolesRight('rol_assign_roles')) {
+            return array();
+        }
 
         $roles = array();
         $rows = $gDb->queryPrepared(
@@ -122,6 +130,17 @@ final class Correspondence
         return $roles;
     }
 
+    public static function canExportRoleRecipients(): bool
+    {
+        global $gCurrentUser, $gSettingsManager;
+
+        return match ($gSettingsManager->getInt('groups_roles_export')) {
+            1 => true,
+            2 => $gCurrentUser->checkRolesRight('rol_edit_user'),
+            default => false
+        };
+    }
+
     public static function profileValue(User $user, string $field): string
     {
         global $gCurrentUser, $gProfileFields;
@@ -137,24 +156,29 @@ final class Correspondence
     {
         global $gDb, $gProfileFields, $gCurrentUser;
 
-        if (!isset(self::roles($activeRole)[$role])) {
+        if (!self::canExportRoleRecipients() || !isset(self::roles($activeRole)[$role])) {
             throw new Exception('SYS_NO_RIGHTS');
         }
         if ($status !== 0 && !$gCurrentUser->hasRightViewFormerRolesMembers($role)) {
             throw new Exception('SYS_NO_RIGHTS');
         }
-        $active = Membership::getSqlValidCondition();
+        $active = Membership::getSqlValidCondition(null, 'm');
+        $current = Membership::getSqlValidCondition(null, 'current_membership');
         [$condition, $params] = match ($status) {
             0 => array($active['sql'], $active['params']),
-            1 => array('mem_end <= ?', array(DATE_NOW)),
-            2 => array('mem_begin <= ?', array(DATE_NOW)),
+            1 => array('m.mem_end <= ? AND NOT EXISTS (
+                            SELECT 1 FROM ' . TBL_MEMBERS . ' current_membership
+                             WHERE current_membership.mem_rol_id = m.mem_rol_id
+                               AND current_membership.mem_usr_id = m.mem_usr_id
+                               AND ' . $current['sql'] . ')', array(DATE_NOW, ...$current['params'])),
+            2 => array('m.mem_begin <= ?', array(DATE_NOW)),
             default => throw new Exception('SYS_INVALID_PAGE_VIEW')
         };
         $rows = $gDb->queryPrepared(
             'SELECT DISTINCT usr_id
-               FROM ' . TBL_MEMBERS . '
-         INNER JOIN ' . TBL_USERS . ' ON usr_id = mem_usr_id
-              WHERE mem_rol_id = ? AND usr_valid = true AND ' . $condition,
+               FROM ' . TBL_MEMBERS . ' m
+         INNER JOIN ' . TBL_USERS . ' ON usr_id = m.mem_usr_id
+              WHERE m.mem_rol_id = ? AND usr_valid = true AND ' . $condition,
             array($role, ...$params)
         );
 
