@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+   <string name="PLG_WC_ADDRESS_USER">Kasuta minu saatjaandmeid</string>
+   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Loo kiri</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE">Mall</string>
+   <string name="PLG_WC_DOWNLOAD_DOCUMENT">Laadi dokument alla</string>
+   <string name="PLG_WC_FILENAME">Kiri</string>
+   <string name="PLG_WC_SELECTION">Saatja ja saaja</string>
+   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">Sisesta saaja käsitsi</string>
+   <string name="PLG_WC_DESCRIPTION">Loob Wordi mallidest üksikkirju ja sarikirju.</string>
+   <string name="PLG_WC_RESTRICT_ROLES">Piira juurdepääsu valitud rollidega</string>
+   <string name="PLG_WC_ROLES">Lubatud rollid</string>
+   <string name="PLG_WC_ROLES_DESC">Kui juurdepääs on piiratud, saavad lisamoodulit kasutada ainult valitud rollide liikmed.</string>
+   <string name="PLG_WC_SORT_FIELD">Arvuline profiiliväli printimisjärjekorra määramiseks</string>
+   <string name="PLG_WC_NO_RECIPIENTS">Valitud rollis pole valitud liikmesuse olekuga saajaid.</string>
+   <string name="PLG_WC_DOCUMENT_ERROR">Wordi dokumenti ei saanud luua. Kontrolli valitud DOCX-malli.</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">Wordi eksportimiseks vajalikud teegid puuduvad. Käivita lisamooduli kaustas käsk „composer install“.</string>
+</resources>

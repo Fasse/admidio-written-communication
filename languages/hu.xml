@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+   <string name="PLG_WC_ADDRESS_USER">Saját feladói adataim használata</string>
+   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Levél létrehozása</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE">Sablon</string>
+   <string name="PLG_WC_DOWNLOAD_DOCUMENT">Dokumentum letöltése</string>
+   <string name="PLG_WC_FILENAME">Levél</string>
+   <string name="PLG_WC_SELECTION">Feladó és címzett</string>
+   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">Címzett megadása kézzel</string>
+   <string name="PLG_WC_DESCRIPTION">Egyedi leveleket és körleveleket készít Word-sablonokból.</string>
+   <string name="PLG_WC_RESTRICT_ROLES">Hozzáférés korlátozása a kiválasztott szerepkörökre</string>
+   <string name="PLG_WC_ROLES">Engedélyezett szerepkörök</string>
+   <string name="PLG_WC_ROLES_DESC">Korlátozott hozzáférés esetén csak a kiválasztott szerepkörök tagjai használhatják a bővítményt.</string>
+   <string name="PLG_WC_SORT_FIELD">Numerikus profilmező a nyomtatási sorrendhez</string>
+   <string name="PLG_WC_NO_RECIPIENTS">A kiválasztott szerepkörben nincs a megadott tagsági állapotnak megfelelő címzett.</string>
+   <string name="PLG_WC_DOCUMENT_ERROR">A Word-dokumentumot nem sikerült létrehozni. Ellenőrizd a kiválasztott DOCX-sablont.</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">Hiányoznak a Word-exportáláshoz szükséges könyvtárak. Futtasd a „composer install” parancsot a bővítmény mappájában.</string>
+</resources>

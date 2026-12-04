@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+   <string name="PLG_WC_ADDRESS_USER">Usar mis datos de remitente</string>
+   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Crear carta</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE">Plantilla</string>
+   <string name="PLG_WC_DOWNLOAD_DOCUMENT">Descargar documento</string>
+   <string name="PLG_WC_FILENAME">Carta</string>
+   <string name="PLG_WC_SELECTION">Remitente y destinatario</string>
+   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">Introducir el destinatario manualmente</string>
+   <string name="PLG_WC_DESCRIPTION">Crea cartas individuales y cartas combinadas a partir de plantillas de Word.</string>
+   <string name="PLG_WC_RESTRICT_ROLES">Restringir el acceso a los roles seleccionados</string>
+   <string name="PLG_WC_ROLES">Roles permitidos</string>
+   <string name="PLG_WC_ROLES_DESC">Cuando el acceso está restringido, solo los miembros de los roles seleccionados pueden usar el complemento.</string>
+   <string name="PLG_WC_SORT_FIELD">Campo numérico del perfil para el orden de impresión</string>
+   <string name="PLG_WC_NO_RECIPIENTS">No hay destinatarios en el rol seleccionado que coincidan con el estado de afiliación elegido.</string>
+   <string name="PLG_WC_DOCUMENT_ERROR">No se pudo crear el documento de Word. Comprueba la plantilla DOCX seleccionada.</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">Faltan las bibliotecas necesarias para exportar a Word. Ejecuta «composer install» en la carpeta del complemento.</string>
+</resources>

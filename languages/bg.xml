@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+   <string name="PLG_WC_ADDRESS_USER">Използвай моите данни за подател</string>
+   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Създай писмо</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE">Шаблон</string>
+   <string name="PLG_WC_DOWNLOAD_DOCUMENT">Изтегли документа</string>
+   <string name="PLG_WC_FILENAME">Писмо</string>
+   <string name="PLG_WC_SELECTION">Подател и получател</string>
+   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">Въведи получателя ръчно</string>
+   <string name="PLG_WC_DESCRIPTION">Създава писма и серийни писма от шаблони на Word.</string>
+   <string name="PLG_WC_RESTRICT_ROLES">Ограничи достъпа до избраните роли</string>
+   <string name="PLG_WC_ROLES">Разрешени роли</string>
+   <string name="PLG_WC_ROLES_DESC">При ограничен достъп само членовете на избраните роли могат да използват приставката.</string>
+   <string name="PLG_WC_SORT_FIELD">Числово поле от профила за реда на печат</string>
+   <string name="PLG_WC_NO_RECIPIENTS">В избраната роля няма получатели с посочения статус на членство.</string>
+   <string name="PLG_WC_DOCUMENT_ERROR">Документът на Word не можа да бъде създаден. Провери избрания шаблон DOCX.</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">Липсват библиотеките за експортиране в Word. Изпълни „composer install“ в папката на приставката.</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+   <string name="PLG_WC_ADDRESS_USER">Χρήση των στοιχείων μου ως αποστολέα</string>
+   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Δημιουργία επιστολής</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE">Πρότυπο</string>
+   <string name="PLG_WC_DOWNLOAD_DOCUMENT">Λήψη εγγράφου</string>
+   <string name="PLG_WC_FILENAME">Επιστολή</string>
+   <string name="PLG_WC_SELECTION">Αποστολέας και παραλήπτης</string>
+   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">Μη αυτόματη καταχώριση παραλήπτη</string>
+   <string name="PLG_WC_DESCRIPTION">Δημιουργεί μεμονωμένες και μαζικές επιστολές από πρότυπα Word.</string>
+   <string name="PLG_WC_RESTRICT_ROLES">Περιορισμός πρόσβασης στους επιλεγμένους ρόλους</string>
+   <string name="PLG_WC_ROLES">Επιτρεπόμενοι ρόλοι</string>
+   <string name="PLG_WC_ROLES_DESC">Όταν η πρόσβαση είναι περιορισμένη, μόνο τα μέλη των επιλεγμένων ρόλων μπορούν να χρησιμοποιούν το πρόσθετο.</string>
+   <string name="PLG_WC_SORT_FIELD">Αριθμητικό πεδίο προφίλ για τη σειρά εκτύπωσης</string>
+   <string name="PLG_WC_NO_RECIPIENTS">Δεν υπάρχουν παραλήπτες στον επιλεγμένο ρόλο με την επιλεγμένη κατάσταση μέλους.</string>
+   <string name="PLG_WC_DOCUMENT_ERROR">Δεν ήταν δυνατή η δημιουργία του εγγράφου Word. Ελέγξτε το επιλεγμένο πρότυπο DOCX.</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">Λείπουν οι βιβλιοθήκες για εξαγωγή σε Word. Εκτελέστε την εντολή «composer install» στον φάκελο του πρόσθετου.</string>
+</resources>

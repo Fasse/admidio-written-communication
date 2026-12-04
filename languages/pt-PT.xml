@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+   <string name="PLG_WC_ADDRESS_USER">Usar os meus dados de remetente</string>
+   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Criar carta</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE">Modelo</string>
+   <string name="PLG_WC_DOWNLOAD_DOCUMENT">Descarregar documento</string>
+   <string name="PLG_WC_FILENAME">Carta</string>
+   <string name="PLG_WC_SELECTION">Remetente e destinatário</string>
+   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">Introduzir o destinatário manualmente</string>
+   <string name="PLG_WC_DESCRIPTION">Cria cartas individuais e cartas em série a partir de modelos do Word.</string>
+   <string name="PLG_WC_RESTRICT_ROLES">Restringir o acesso às funções selecionadas</string>
+   <string name="PLG_WC_ROLES">Funções permitidas</string>
+   <string name="PLG_WC_ROLES_DESC">Quando o acesso está restrito, apenas os membros das funções selecionadas podem utilizar o plugin.</string>
+   <string name="PLG_WC_SORT_FIELD">Campo numérico do perfil para a ordem de impressão</string>
+   <string name="PLG_WC_NO_RECIPIENTS">Não existem destinatários na função selecionada com o estado de adesão escolhido.</string>
+   <string name="PLG_WC_DOCUMENT_ERROR">Não foi possível criar o documento do Word. Verifique o modelo DOCX selecionado.</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">Faltam as bibliotecas necessárias para exportar para o Word. Execute «composer install» na pasta do plugin.</string>
+</resources>

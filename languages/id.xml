@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+   <string name="PLG_WC_ADDRESS_USER">Gunakan data pengirim saya</string>
+   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Buat surat</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE">Templat</string>
+   <string name="PLG_WC_DOWNLOAD_DOCUMENT">Unduh dokumen</string>
+   <string name="PLG_WC_FILENAME">Surat</string>
+   <string name="PLG_WC_SELECTION">Pengirim dan penerima</string>
+   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">Masukkan penerima secara manual</string>
+   <string name="PLG_WC_DESCRIPTION">Membuat surat perorangan dan surat massal dari templat Word.</string>
+   <string name="PLG_WC_RESTRICT_ROLES">Batasi akses ke peran yang dipilih</string>
+   <string name="PLG_WC_ROLES">Peran yang diizinkan</string>
+   <string name="PLG_WC_ROLES_DESC">Jika akses dibatasi, hanya anggota peran yang dipilih yang dapat menggunakan plugin.</string>
+   <string name="PLG_WC_SORT_FIELD">Kolom profil numerik untuk urutan cetak</string>
+   <string name="PLG_WC_NO_RECIPIENTS">Tidak ada penerima dalam peran yang dipilih dengan status keanggotaan tersebut.</string>
+   <string name="PLG_WC_DOCUMENT_ERROR">Dokumen Word tidak dapat dibuat. Periksa templat DOCX yang dipilih.</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">Pustaka untuk mengekspor ke Word tidak tersedia. Jalankan “composer install” di direktori plugin.</string>
+</resources>

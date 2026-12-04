@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+   <string name="PLG_WC_ADDRESS_USER">Użyj moich danych nadawcy</string>
+   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Utwórz list</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE">Szablon</string>
+   <string name="PLG_WC_DOWNLOAD_DOCUMENT">Pobierz dokument</string>
+   <string name="PLG_WC_FILENAME">List</string>
+   <string name="PLG_WC_SELECTION">Nadawca i odbiorca</string>
+   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">Wprowadź dane odbiorcy ręcznie</string>
+   <string name="PLG_WC_DESCRIPTION">Tworzy pojedyncze listy i korespondencję seryjną na podstawie szablonów Worda.</string>
+   <string name="PLG_WC_RESTRICT_ROLES">Ogranicz dostęp do wybranych ról</string>
+   <string name="PLG_WC_ROLES">Dozwolone role</string>
+   <string name="PLG_WC_ROLES_DESC">Gdy dostęp jest ograniczony, z wtyczki mogą korzystać tylko członkowie wybranych ról.</string>
+   <string name="PLG_WC_SORT_FIELD">Pole liczbowe profilu określające kolejność wydruku</string>
+   <string name="PLG_WC_NO_RECIPIENTS">W wybranej roli nie ma odbiorców o wskazanym statusie członkostwa.</string>
+   <string name="PLG_WC_DOCUMENT_ERROR">Nie udało się utworzyć dokumentu Worda. Sprawdź wybrany szablon DOCX.</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">Brakuje bibliotek wymaganych do eksportu do Worda. Uruchom polecenie „composer install” w katalogu wtyczki.</string>
+</resources>

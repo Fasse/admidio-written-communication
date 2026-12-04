@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+   <string name="PLG_WC_ADDRESS_USER">Použít mé údaje o odesílateli</string>
+   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Vytvořit dopis</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE">Šablona</string>
+   <string name="PLG_WC_DOWNLOAD_DOCUMENT">Stáhnout dokument</string>
+   <string name="PLG_WC_FILENAME">Dopis</string>
+   <string name="PLG_WC_SELECTION">Odesílatel a příjemce</string>
+   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">Zadat příjemce ručně</string>
+   <string name="PLG_WC_DESCRIPTION">Vytváří dopisy a hromadnou korespondenci ze šablon Wordu.</string>
+   <string name="PLG_WC_RESTRICT_ROLES">Omezit přístup na vybrané role</string>
+   <string name="PLG_WC_ROLES">Povolené role</string>
+   <string name="PLG_WC_ROLES_DESC">Při omezeném přístupu mohou doplněk používat pouze členové vybraných rolí.</string>
+   <string name="PLG_WC_SORT_FIELD">Číselné pole profilu pro pořadí tisku</string>
+   <string name="PLG_WC_NO_RECIPIENTS">Ve vybrané roli nejsou žádní příjemci s požadovaným stavem členství.</string>
+   <string name="PLG_WC_DOCUMENT_ERROR">Dokument Wordu se nepodařilo vytvořit. Zkontrolujte vybranou šablonu DOCX.</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">Chybí knihovny pro export do Wordu. Spusťte příkaz „composer install“ v adresáři doplňku.</string>
+</resources>

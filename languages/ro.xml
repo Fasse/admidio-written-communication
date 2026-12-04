@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+   <string name="PLG_WC_ADDRESS_USER">Folosește datele mele de expeditor</string>
+   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Creează o scrisoare</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE">Șablon</string>
+   <string name="PLG_WC_DOWNLOAD_DOCUMENT">Descarcă documentul</string>
+   <string name="PLG_WC_FILENAME">Scrisoare</string>
+   <string name="PLG_WC_SELECTION">Expeditor și destinatar</string>
+   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">Introdu destinatarul manual</string>
+   <string name="PLG_WC_DESCRIPTION">Creează scrisori individuale și scrisori în serie pe baza șabloanelor Word.</string>
+   <string name="PLG_WC_RESTRICT_ROLES">Restricționează accesul la rolurile selectate</string>
+   <string name="PLG_WC_ROLES">Roluri permise</string>
+   <string name="PLG_WC_ROLES_DESC">Când accesul este restricționat, doar membrii rolurilor selectate pot folosi extensia.</string>
+   <string name="PLG_WC_SORT_FIELD">Câmp numeric din profil pentru ordinea de tipărire</string>
+   <string name="PLG_WC_NO_RECIPIENTS">În rolul selectat nu există destinatari cu statutul de membru ales.</string>
+   <string name="PLG_WC_DOCUMENT_ERROR">Documentul Word nu a putut fi creat. Verifică șablonul DOCX selectat.</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">Lipsesc bibliotecile necesare pentru exportul în Word. Rulează comanda „composer install” în directorul extensiei.</string>
+</resources>

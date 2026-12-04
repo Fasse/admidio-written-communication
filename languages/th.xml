@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+   <string name="PLG_WC_ADDRESS_USER">ใช้ข้อมูลผู้ส่งของฉัน</string>
+   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">สร้างจดหมาย</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE">แม่แบบ</string>
+   <string name="PLG_WC_DOWNLOAD_DOCUMENT">ดาวน์โหลดเอกสาร</string>
+   <string name="PLG_WC_FILENAME">จดหมาย</string>
+   <string name="PLG_WC_SELECTION">ผู้ส่งและผู้รับ</string>
+   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">กรอกข้อมูลผู้รับด้วยตนเอง</string>
+   <string name="PLG_WC_DESCRIPTION">สร้างจดหมายรายบุคคลและจดหมายเวียนจากแม่แบบ Word</string>
+   <string name="PLG_WC_RESTRICT_ROLES">จำกัดการเข้าถึงเฉพาะบทบาทที่เลือก</string>
+   <string name="PLG_WC_ROLES">บทบาทที่ได้รับอนุญาต</string>
+   <string name="PLG_WC_ROLES_DESC">เมื่อจำกัดการเข้าถึง เฉพาะสมาชิกของบทบาทที่เลือกเท่านั้นที่ใช้ปลั๊กอินได้</string>
+   <string name="PLG_WC_SORT_FIELD">ฟิลด์ตัวเลขในโปรไฟล์สำหรับกำหนดลำดับการพิมพ์</string>
+   <string name="PLG_WC_NO_RECIPIENTS">ไม่พบผู้รับในบทบาทที่เลือกซึ่งตรงกับสถานะสมาชิกที่ระบุ</string>
+   <string name="PLG_WC_DOCUMENT_ERROR">ไม่สามารถสร้างเอกสาร Word ได้ โปรดตรวจสอบแม่แบบ DOCX ที่เลือก</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">ไม่พบไลบรารีที่จำเป็นสำหรับการส่งออกเป็น Word ให้เรียกใช้คำสั่ง “composer install” ในโฟลเดอร์ปลั๊กอิน</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+   <string name="PLG_WC_ADDRESS_USER">எனது அனுப்புநர் விவரங்களைப் பயன்படுத்து</string>
+   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">கடிதத்தை உருவாக்கு</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE">வார்ப்புரு</string>
+   <string name="PLG_WC_DOWNLOAD_DOCUMENT">ஆவணத்தைப் பதிவிறக்கு</string>
+   <string name="PLG_WC_FILENAME">கடிதம்</string>
+   <string name="PLG_WC_SELECTION">அனுப்புநரும் பெறுநரும்</string>
+   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">பெறுநரை கைமுறையாக உள்ளிடு</string>
+   <string name="PLG_WC_DESCRIPTION">Word வார்ப்புருக்களிலிருந்து தனிக் கடிதங்களையும் பல பெறுநர்களுக்கான கடிதங்களையும் உருவாக்குகிறது.</string>
+   <string name="PLG_WC_RESTRICT_ROLES">தேர்ந்தெடுத்த பங்குகளுக்கு அணுகலைக் கட்டுப்படுத்து</string>
+   <string name="PLG_WC_ROLES">அனுமதிக்கப்பட்ட பங்குகள்</string>
+   <string name="PLG_WC_ROLES_DESC">அணுகல் கட்டுப்படுத்தப்பட்டால், தேர்ந்தெடுத்த பங்குகளின் உறுப்பினர்கள் மட்டுமே செருகுநிரலைப் பயன்படுத்த முடியும்.</string>
+   <string name="PLG_WC_SORT_FIELD">அச்சிடும் வரிசைக்கான எண் வகை சுயவிவரப் புலம்</string>
+   <string name="PLG_WC_NO_RECIPIENTS">தேர்ந்தெடுத்த உறுப்பினர் நிலையுடன் பொருந்தும் பெறுநர்கள் தேர்ந்தெடுத்த பங்கில் இல்லை.</string>
+   <string name="PLG_WC_DOCUMENT_ERROR">Word ஆவணத்தை உருவாக்க முடியவில்லை. தேர்ந்தெடுத்த DOCX வார்ப்புருவைச் சரிபார்.</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">Word ஏற்றுமதிக்குத் தேவையான நூலகங்கள் இல்லை. செருகுநிரல் கோப்புறையில் “composer install” கட்டளையை இயக்கு.</string>
+</resources>

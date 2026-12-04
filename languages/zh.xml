@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+   <string name="PLG_WC_ADDRESS_USER">使用我的发件人信息</string>
+   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">创建信函</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE">模板</string>
+   <string name="PLG_WC_DOWNLOAD_DOCUMENT">下载文档</string>
+   <string name="PLG_WC_FILENAME">信函</string>
+   <string name="PLG_WC_SELECTION">发件人与收件人</string>
+   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">手动输入收件人</string>
+   <string name="PLG_WC_DESCRIPTION">使用 Word 模板创建单封信函和邮件合并信函。</string>
+   <string name="PLG_WC_RESTRICT_ROLES">仅允许所选角色访问</string>
+   <string name="PLG_WC_ROLES">允许访问的角色</string>
+   <string name="PLG_WC_ROLES_DESC">启用访问限制后，只有所选角色的成员可以使用此插件。</string>
+   <string name="PLG_WC_SORT_FIELD">用于确定打印顺序的数字型个人资料字段</string>
+   <string name="PLG_WC_NO_RECIPIENTS">所选角色中没有符合指定成员状态的收件人。</string>
+   <string name="PLG_WC_DOCUMENT_ERROR">无法创建 Word 文档。请检查所选的 DOCX 模板。</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">缺少导出为 Word 所需的库。请在插件目录中运行“composer install”。</string>
+</resources>

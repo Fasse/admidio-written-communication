@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+   <string name="PLG_WC_ADDRESS_USER">Usa i miei dati come mittente</string>
+   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Crea lettera</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE">Modello</string>
+   <string name="PLG_WC_DOWNLOAD_DOCUMENT">Scarica documento</string>
+   <string name="PLG_WC_FILENAME">Lettera</string>
+   <string name="PLG_WC_SELECTION">Mittente e destinatario</string>
+   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">Inserisci il destinatario manualmente</string>
+   <string name="PLG_WC_DESCRIPTION">Crea lettere singole e lettere con stampa unione a partire da modelli Word.</string>
+   <string name="PLG_WC_RESTRICT_ROLES">Limita l’accesso ai ruoli selezionati</string>
+   <string name="PLG_WC_ROLES">Ruoli autorizzati</string>
+   <string name="PLG_WC_ROLES_DESC">Se l’accesso è limitato, solo i membri dei ruoli selezionati possono usare il plugin.</string>
+   <string name="PLG_WC_SORT_FIELD">Campo numerico del profilo per l’ordine di stampa</string>
+   <string name="PLG_WC_NO_RECIPIENTS">Nessun destinatario del ruolo selezionato corrisponde allo stato di appartenenza scelto.</string>
+   <string name="PLG_WC_DOCUMENT_ERROR">Impossibile creare il documento Word. Controlla il modello DOCX selezionato.</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">Mancano le librerie necessarie per l’esportazione in Word. Esegui «composer install» nella cartella del plugin.</string>
+</resources>

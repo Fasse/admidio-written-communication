@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+   <string name="PLG_WC_ADDRESS_USER">Mijn afzendergegevens gebruiken</string>
+   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Brief maken</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE">Sjabloon</string>
+   <string name="PLG_WC_DOWNLOAD_DOCUMENT">Document downloaden</string>
+   <string name="PLG_WC_FILENAME">Brief</string>
+   <string name="PLG_WC_SELECTION">Afzender en ontvanger</string>
+   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">Ontvanger handmatig invoeren</string>
+   <string name="PLG_WC_DESCRIPTION">Maakt individuele brieven en samenvoegbrieven op basis van Word-sjablonen.</string>
+   <string name="PLG_WC_RESTRICT_ROLES">Toegang beperken tot geselecteerde rollen</string>
+   <string name="PLG_WC_ROLES">Toegestane rollen</string>
+   <string name="PLG_WC_ROLES_DESC">Als de toegang is beperkt, kunnen alleen leden van de geselecteerde rollen de plug-in gebruiken.</string>
+   <string name="PLG_WC_SORT_FIELD">Numeriek profielveld voor de afdrukvolgorde</string>
+   <string name="PLG_WC_NO_RECIPIENTS">Geen ontvangers in de geselecteerde rol hebben de gekozen lidmaatschapsstatus.</string>
+   <string name="PLG_WC_DOCUMENT_ERROR">Het Word-document kon niet worden gemaakt. Controleer het geselecteerde DOCX-sjabloon.</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">De bibliotheken voor export naar Word ontbreken. Voer ‘composer install’ uit in de map van de plug-in.</string>
+</resources>

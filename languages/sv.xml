@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+   <string name="PLG_WC_ADDRESS_USER">Använd mina avsändaruppgifter</string>
+   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Skapa brev</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE">Mall</string>
+   <string name="PLG_WC_DOWNLOAD_DOCUMENT">Ladda ner dokument</string>
+   <string name="PLG_WC_FILENAME">Brev</string>
+   <string name="PLG_WC_SELECTION">Avsändare och mottagare</string>
+   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">Ange mottagare manuellt</string>
+   <string name="PLG_WC_DESCRIPTION">Skapar enskilda brev och kopplade brev från Word-mallar.</string>
+   <string name="PLG_WC_RESTRICT_ROLES">Begränsa åtkomsten till valda roller</string>
+   <string name="PLG_WC_ROLES">Tillåtna roller</string>
+   <string name="PLG_WC_ROLES_DESC">När åtkomsten är begränsad kan endast medlemmar i de valda rollerna använda tillägget.</string>
+   <string name="PLG_WC_SORT_FIELD">Numeriskt profilfält för utskriftsordning</string>
+   <string name="PLG_WC_NO_RECIPIENTS">Inga mottagare i den valda rollen har den valda medlemsstatusen.</string>
+   <string name="PLG_WC_DOCUMENT_ERROR">Word-dokumentet kunde inte skapas. Kontrollera den valda DOCX-mallen.</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">Biblioteken som behövs för export till Word saknas. Kör ”composer install” i tilläggets mapp.</string>
+</resources>

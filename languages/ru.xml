@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+   <string name="PLG_WC_ADDRESS_USER">Использовать мои данные отправителя</string>
+   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Создать письмо</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE">Шаблон</string>
+   <string name="PLG_WC_DOWNLOAD_DOCUMENT">Скачать документ</string>
+   <string name="PLG_WC_FILENAME">Письмо</string>
+   <string name="PLG_WC_SELECTION">Отправитель и получатель</string>
+   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">Указать получателя вручную</string>
+   <string name="PLG_WC_DESCRIPTION">Создаёт отдельные письма и письма для массовой рассылки по шаблонам Word.</string>
+   <string name="PLG_WC_RESTRICT_ROLES">Ограничить доступ выбранными ролями</string>
+   <string name="PLG_WC_ROLES">Разрешённые роли</string>
+   <string name="PLG_WC_ROLES_DESC">При ограниченном доступе плагином могут пользоваться только участники выбранных ролей.</string>
+   <string name="PLG_WC_SORT_FIELD">Числовое поле профиля для порядка печати</string>
+   <string name="PLG_WC_NO_RECIPIENTS">В выбранной роли нет получателей с указанным статусом членства.</string>
+   <string name="PLG_WC_DOCUMENT_ERROR">Не удалось создать документ Word. Проверьте выбранный шаблон DOCX.</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">Отсутствуют библиотеки для экспорта в Word. Выполните команду «composer install» в каталоге плагина.</string>
+</resources>

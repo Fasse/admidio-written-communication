@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+   <string name="PLG_WC_ADDRESS_USER">Brug mine afsenderoplysninger</string>
+   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Opret brev</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE">Skabelon</string>
+   <string name="PLG_WC_DOWNLOAD_DOCUMENT">Download dokument</string>
+   <string name="PLG_WC_FILENAME">Brev</string>
+   <string name="PLG_WC_SELECTION">Afsender og modtager</string>
+   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">Indtast modtager manuelt</string>
+   <string name="PLG_WC_DESCRIPTION">Opretter breve og flettede breve ud fra Word-skabeloner.</string>
+   <string name="PLG_WC_RESTRICT_ROLES">Begræns adgangen til valgte roller</string>
+   <string name="PLG_WC_ROLES">Tilladte roller</string>
+   <string name="PLG_WC_ROLES_DESC">Når adgangen er begrænset, kan kun medlemmer af de valgte roller bruge pluginet.</string>
+   <string name="PLG_WC_SORT_FIELD">Numerisk profilfelt til udskriftsrækkefølge</string>
+   <string name="PLG_WC_NO_RECIPIENTS">Ingen modtagere i den valgte rolle matcher den valgte medlemsstatus.</string>
+   <string name="PLG_WC_DOCUMENT_ERROR">Word-dokumentet kunne ikke oprettes. Kontrollér den valgte DOCX-skabelon.</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">Bibliotekerne til Word-eksport mangler. Kør »composer install« i pluginets mappe.</string>
+</resources>

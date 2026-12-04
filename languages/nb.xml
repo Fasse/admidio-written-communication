@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+   <string name="PLG_WC_ADDRESS_USER">Bruk mine avsenderopplysninger</string>
+   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Opprett brev</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE">Mal</string>
+   <string name="PLG_WC_DOWNLOAD_DOCUMENT">Last ned dokument</string>
+   <string name="PLG_WC_FILENAME">Brev</string>
+   <string name="PLG_WC_SELECTION">Avsender og mottaker</string>
+   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">Skriv inn mottaker manuelt</string>
+   <string name="PLG_WC_DESCRIPTION">Oppretter enkeltbrev og flettede brev fra Word-maler.</string>
+   <string name="PLG_WC_RESTRICT_ROLES">Begrens tilgangen til valgte roller</string>
+   <string name="PLG_WC_ROLES">Tillatte roller</string>
+   <string name="PLG_WC_ROLES_DESC">Når tilgangen er begrenset, kan bare medlemmer av de valgte rollene bruke utvidelsen.</string>
+   <string name="PLG_WC_SORT_FIELD">Numerisk profilfelt for utskriftsrekkefølge</string>
+   <string name="PLG_WC_NO_RECIPIENTS">Ingen mottakere i den valgte rollen samsvarer med valgt medlemsstatus.</string>
+   <string name="PLG_WC_DOCUMENT_ERROR">Kunne ikke opprette Word-dokumentet. Kontroller den valgte DOCX-malen.</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">Bibliotekene som trengs for eksport til Word, mangler. Kjør «composer install» i utvidelsens mappe.</string>
+</resources>
