@@ -16,20 +16,52 @@ When the manager replaces a legacy plugin, its installation imports `$plg_wc_rol
 
 Existing settings stored as role names are resolved per organization. If this version (5.0.0) is already installed, open and save its settings in each organization to persist the numeric role IDs. Names that do not identify a single active role must be selected manually.
 
-Custom profile and text placeholders remain in the local PHP configuration. When the manager carries the file forward as `config.legacy.php`, the plugin uses that file. To add custom placeholders, create a local `config.legacy.php` in the plugin directory. Use the placeholder name without `${…}` as the key. Back up the local configuration before removing the plugin.
+## Word templates
+
+Start with a DOCX example in `docx-templates/` or create a new document in Word.
+
+1. Type or paste each placeholder as ordinary text in the document body. Include the dollar sign and braces, and match the capitalization exactly. For example, type `Subject: ${Subject}` to place the subject next to a fixed label.
+2. Put `${Communication}` in its own paragraph to insert the formatted text from the letter editor. Use **Enter** before and after the placeholder to give it a dedicated paragraph.
+3. Save the document as `.docx`. Create a folder named `MSWord_Templates` directly under your organization's **Documents & Files** root and upload the file there. When that folder exists, it supplies the templates available in the letter form according to its folder and file permissions.
+
+Word layout elements such as headers and footers can contain fixed content. Place placeholders in the document body, where the plugin performs replacements.
+
+### Available placeholders
+
+| Placeholder | Value inserted |
+| --- | --- |
+| `${Subject}` | Subject entered in the letter form |
+| `${LetterDate}` | Date the letter is generated, in the configured Admidio date format |
+| `${Communication}` | Letter text entered in the editor |
+| `${Sender_Organization}` | Organization name entered in the letter form or taken from the current Admidio organization |
+| `${Sender_Name}` | Sender's name |
+| `${Sender_Street}` or `${Sender_Address}` | Sender's street address |
+| `${Sender_Postcode}` | Sender's postal code |
+| `${Sender_City}` | Sender's city |
+| `${Recipient_Organization}` | Organization entered for a manual recipient. Empty for role members. |
+| `${Recipient_Name}` | Recipient's name |
+| `${Recipient_Street}` or `${Recipient_Address}` | Recipient's street address |
+| `${Recipient_Postcode}` | Recipient's postal code |
+| `${Recipient_City}` | Recipient's city |
+| `${UserEmail}` | Recipient's visible `EMAIL` profile field by default. Use in templates for role members. |
+| `${Text_de}` and `${Text_en}` | Optional reusable text from the local configuration. Each field is empty when its entry is absent. |
+
+### Custom placeholders
+
+Create or update `config.legacy.php` in the plugin directory. The plugin also uses this file when the manager carries an existing configuration forward. Use the placeholder name without the dollar sign and braces as the array key.
 
 ```php
 <?php
 
 $plg_wc_arrCustomProfileFields = array('UserMobile' => 'MOBILE');
-$plg_wc_arrCustomText = array('Closing' => 'Kind regards');
+$plg_wc_arrCustomText = array(
+    'Text_de' => 'Mit freundlichen Grüßen',
+    'Text_en' => 'Kind regards',
+    'Closing' => 'Best wishes'
+);
 ```
 
-## Word templates
-
-Use the supplied DOCX examples in `docx-templates/`, or create a folder named `MSWord_Templates` directly under the organization's **Documents & Files** root and upload your DOCX templates there. When that folder exists, it supplies the templates according to its folder and file permissions.
-
-Copy the required placeholders from one of the demo templates. Put `${Communication}` in its own paragraph for formatted text. `${UserEmail}` uses the recipient’s visible `EMAIL` profile field when generating letters for role members. Manually entered recipients have no linked profile. The local configuration can override the mapping or add other profile-field placeholders. Text placeholders can be used for reusable content such as a closing line.
+In Word, insert `${UserMobile}` to use the recipient's visible `MOBILE` profile field when generating letters for role members. You can also override the `UserEmail` mapping in `$plg_wc_arrCustomProfileFields`. Use `${Closing}`, `${Text_de}`, or `${Text_en}` to insert the corresponding configured text. For text used by a single template, you can type it directly into the DOCX. Back up the local configuration before removing the plugin.
 
 ## Composer dependencies and local ZIP builds
 
