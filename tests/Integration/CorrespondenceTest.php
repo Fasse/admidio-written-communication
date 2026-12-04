@@ -111,7 +111,7 @@ final class CorrespondenceTest extends DatabaseTestCase
     }
 
     /** @dataProvider documentsFolderVisibility */
-    public function testUnavailableDocumentsFolderFallsBackToBundledTemplates(bool $public): void
+    public function testUnavailableDocumentsFolderDoesNotExposeBundledTemplates(bool $public): void
     {
         $orgId = $GLOBALS['gCurrentOrgId'];
         $fixture = new AdmidioTestFixture($this->getDatabase());
@@ -130,8 +130,7 @@ final class CorrespondenceTest extends DatabaseTestCase
 
         $viewer = $this->createActor($fixture, 'viewer', array());
         $this->withCurrentUser($viewer, $orgId, true, static function (): void {
-            $plugin = Plugin::read(dirname(__DIR__, 2));
-            self::assertContains('example-letter-en.dotx', array_map('basename', Correspondence::templates($plugin)));
+            self::assertSame(array(), Correspondence::templates());
         });
     }
 

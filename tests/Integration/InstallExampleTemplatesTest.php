@@ -1,0 +1,67 @@
+<?php
+
+namespace AdmidioPlugin\WrittenCommunication\Tests;
+
+use Admidio\Hooks\Hooks;
+use Admidio\Infrastructure\Plugins\Plugin;
+use Admidio\Infrastructure\Plugins\PluginInstaller;
+use Admidio\Infrastructure\Plugins\PluginLoader;
+use Admidio\Infrastructure\Plugins\PluginPanel;
+use Admidio\Infrastructure\Plugins\PluginRegistry;
+use Admidio\Infrastructure\Utils\FileSystemUtils;
+use Admidio\Preferences\Service\PreferenceDefinitions;
+use Admidio\Tests\Support\FilesystemTestCase;
+use AdmidioPlugin\WrittenCommunication\Correspondence;
+use AdmidioPlugin\WrittenCommunication\Service\UpdateStepsCode;
+use ReflectionProperty;
+
+final class InstallExampleTemplatesTest extends FilesystemTestCase
+{
+    public function testInstallationCreatesTemplateDirectoryAndRerunPreservesExistingFiles(): void
+    {
+        $directory = $this->getTestDataRoot() . '/written-communications';
+        if (file_exists($directory) || is_link($directory)) {
+            self::markTestSkipped('This regression test needs an unused template directory inside the test data root.');
+        }
+        $this->registerCleanupPath($directory);
+
+        $pluginsPath = $this->createIsolatedDirectory('written-communication-install');
+        $source = dirname(__DIR__, 2);
+        $package = $pluginsPath . '/written-communication';
+        foreach (array('db_scripts', 'languages', 'letter-templates', 'src') as $folder) {
+            FileSystemUtils::copyDirectory($source . '/' . $folder, $package . '/' . $folder);
+        }
+        FileSystemUtils::copyFile($source . '/plugin.php', $package . '/plugin.php');
+        $manifest = json_decode(file_get_contents($source . '/plugin.json'), true, flags: JSON_THROW_ON_ERROR);
+        // The development core still reports 5.1.0 even though it supports the installation lifecycle.
+        unset($manifest['requires']['admidio']);
+        $this->createFixtureFile($package, 'plugin.json', json_encode($manifest, JSON_THROW_ON_ERROR));
+        $plugin = Plugin::read($package);
+        $registered = new ReflectionProperty(PreferenceDefinitions::class, 'registered');
+        $previousPreferences = $registered->getValue();
+        try {
+            PluginRegistry::setPluginsPath($pluginsPath);
+            PluginInstaller::install($plugin, false);
+
+            self::assertDirectoryExists($directory);
+            foreach (array('example-letter-de.dotx', 'example-letter-de.ott', 'example-letter-en.dotx', 'example-letter-en.ott') as $filename) {
+                self::assertFileEquals($plugin->path . '/letter-templates/' . $filename, $directory . '/' . $filename);
+            }
+            self::assertContains($directory . '/example-letter-en.dotx', array_values(Correspondence::templates()));
+
+            $custom = $this->createFixtureFile($directory, 'example-letter-de.dotx', 'customized template');
+            $missing = $directory . '/example-letter-en.ott';
+            unlink($missing);
+            UpdateStepsCode::installExampleTemplates();
+
+            self::assertSame('customized template', file_get_contents($custom));
+            self::assertFileEquals($plugin->path . '/letter-templates/example-letter-en.ott', $missing);
+        } finally {
+            Hooks::removeFilter(PluginPanel::HOOK, $plugin->id);
+            PluginRegistry::setPluginsPath(null);
+            PluginRegistry::reset();
+            PluginLoader::reset();
+            $registered->setValue(null, $previousPreferences);
+        }
+    }
+}

@@ -36,7 +36,7 @@ try {
         $form->replaceElement('role_select', $roleField);
     }
     $values = $form->validate($submitted);
-    $templates = Correspondence::templates($plugin);
+    $templates = Correspondence::templates();
     $template = $templates[$values['plg_wc_template']] ?? null;
     if ($template === null) {
         throw new Exception('SYS_FILE_NOT_EXIST');

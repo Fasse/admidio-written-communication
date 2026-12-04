@@ -39,11 +39,11 @@ final class Correspondence
 
     public static function sharedTemplateDirectory(): string
     {
-        return FOLDER_DATA . '/' . self::ID;
+        return FOLDER_DATA . '/written-communications';
     }
 
     /** Available template IDs and their absolute paths. */
-    public static function templates(Plugin $plugin): array
+    public static function templates(): array
     {
         global $gDb, $gCurrentOrgId, $gCurrentOrganization;
 
@@ -74,21 +74,28 @@ final class Correspondence
         }
         if ($templates === array()) {
             $sharedDirectory = ADMIDIO_PATH . self::sharedTemplateDirectory();
-            $directories = array($sharedDirectory, $plugin->path . '/letter-templates');
+            $legacyDirectory = ADMIDIO_PATH . FOLDER_DATA . '/' . self::ID;
+            $sources = array(array($sharedDirectory, $legacyDirectory));
             $shortname = (string)$gCurrentOrganization->getValue('org_shortname', 'database');
             if (StringUtils::strValidCharacters($shortname, 'noSpecialChar') && !in_array($shortname, array('.', '..'), true)
                 && (DIRECTORY_SEPARATOR !== '\\' || !str_ends_with($shortname, '.'))) {
-                array_unshift($directories, $sharedDirectory . '/' . $shortname);
+                array_unshift($sources, array($sharedDirectory . '/' . $shortname, $legacyDirectory . '/' . $shortname));
             }
 
-            foreach ($directories as $directory) {
-                foreach (glob($directory . '/*') ?: array() as $path) {
-                    $filename = basename($path);
-                    if (is_file($path) && self::isTemplateFilename($filename)) {
-                        $templates[hash('sha256', 'file:' . $path)] = $path;
+            foreach ($sources as $directories) {
+                $files = array();
+                foreach ($directories as $directory) {
+                    foreach (glob($directory . '/*') ?: array() as $path) {
+                        $filename = basename($path);
+                        if (is_file($path) && self::isTemplateFilename($filename)) {
+                            $files[$filename] ??= $path;
+                        }
                     }
                 }
-                if ($templates !== array()) {
+                if ($files !== array()) {
+                    foreach ($files as $path) {
+                        $templates[hash('sha256', 'file:' . $path)] = $path;
+                    }
                     break;
                 }
             }

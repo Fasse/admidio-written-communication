@@ -3,6 +3,8 @@
 namespace AdmidioPlugin\WrittenCommunication\Service;
 
 use Admidio\Infrastructure\Database;
+use Admidio\Infrastructure\Exception;
+use Admidio\Infrastructure\Utils\FileSystemUtils;
 use Admidio\Organizations\Entity\Organization;
 use AdmidioPlugin\WrittenCommunication\Correspondence;
 use AdmidioPlugin\WrittenCommunication\RoleSelection;
@@ -71,5 +73,41 @@ final class UpdateStepsCode
             $settings->set(RoleSelection::SETTING, array_column($roles, 'rol_id'));
         }
         $gSettingsManager?->resetAll();
+    }
+
+    public static function installExampleTemplates(): void
+    {
+        $directory = ADMIDIO_PATH . Correspondence::sharedTemplateDirectory();
+        FileSystemUtils::createDirectoryIfNotExists($directory);
+
+        $sourceDirectory = dirname(__DIR__, 2) . '/letter-templates';
+        foreach (array('example-letter-de.dotx', 'example-letter-de.ott', 'example-letter-en.dotx', 'example-letter-en.ott') as $filename) {
+            $destination = $directory . '/' . $filename;
+            if (file_exists($destination) || is_link($destination)) {
+                continue;
+            }
+
+            $contents = @file_get_contents($sourceDirectory . '/' . $filename);
+            if ($contents === false) {
+                throw new Exception('SYS_FILE_NOT_EXIST');
+            }
+
+            // Exclusive creation also preserves a file added between the existence check and this write.
+            $file = @fopen($destination, 'xb');
+            if ($file === false) {
+                clearstatcache(true, $destination);
+                if (file_exists($destination) || is_link($destination)) {
+                    continue;
+                }
+                throw new Exception('SYS_FILE_NOT_CREATED', array($filename));
+            }
+
+            $bytesWritten = @fwrite($file, $contents);
+            $closed = @fclose($file);
+            if ($bytesWritten !== strlen($contents) || !$closed) {
+                unlink($destination);
+                throw new Exception('SYS_FILE_NOT_CREATED', array($filename));
+            }
+        }
     }
 }

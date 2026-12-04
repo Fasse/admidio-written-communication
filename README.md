@@ -2,6 +2,8 @@
 
 Create individual letters and form letters from Word or OpenDocument files. DOCX and DOTX inputs generate DOCX files. ODT and OTT inputs generate ODT files.
 
+This plugin continues development of the original [Written Communications plugin by Thomas-RCV](https://github.com/thomas-rcv/admidio-written_communications).
+
 ## Installation
 
 Requires Admidio 6.0 and PHP 8.2 or newer. Upload the plugin ZIP in the Admidio plugin manager, or copy the `written-communication` directory into `plugins/` and install it from the list of available plugins. Enable it for the organization. The manager adds the page to **Extensions** and provides the plugin settings.
@@ -18,16 +20,17 @@ Existing settings are resolved per organization. If this version (5.0.0) is alre
 
 ## Letter templates
 
-Start with a DOTX or OTT example in `letter-templates/`, or create a template in Word or LibreOffice Writer.
+Installation creates `adm_my_files/written-communications/` and copies the bundled DOTX and OTT examples there if the corresponding filenames are free. You can edit those copies or create a template in Word or LibreOffice Writer.
 
-Put shared templates directly in `adm_my_files/written-communication/`. For templates specific to one organization, create a subfolder named exactly like its Admidio short name, including capitalization. For example, for an organization with the short name `VereinA`, put the files in `adm_my_files/written-communication/VereinA/`.
+Put shared templates directly in `adm_my_files/written-communications/`. For templates specific to one organization, create a subfolder named exactly like its Admidio short name, including capitalization. For example, for an organization with the short name `VereinA`, put the files in `adm_my_files/written-communications/VereinA/`. Templates in the former `adm_my_files/written-communication/` folder remain available. Within each scope, the new folder takes precedence when a filename exists in both locations.
 
 The letter form uses the following sources in order.
 
 1. The organization's `MSWord_Templates` folder under **Documents & Files**, when it contains supported files the current user can access. Its folder and file permissions apply.
 2. The current organization's short-name subfolder, when it contains supported files.
 3. The shared folder, when it contains supported files directly in that folder.
-4. The bundled examples in `letter-templates/`.
+
+The bundled examples in `letter-templates/` are only used during installation. If no templates are available, place a template or a copy of a bundled example in `adm_my_files/written-communications/`.
 
 To create a template, follow these steps.
 
