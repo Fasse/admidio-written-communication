@@ -1,10 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-   <string name="PLG_WC_ADDRESS_USER">Käytä osoitettani lähettäjänä</string>
-   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Luo kirjallinen viestintä</string>
-   <string name="PLG_WC_CHOOSE_TEMPLATE">Valitse malli</string>
-   <string name="PLG_WC_DOWNLOAD_DOCUMENT">Lataa dokumentti</string>
+   <string name="PLG_WC_ADDRESS_USER">Käytä lähettäjätietojani</string>
+   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Luo kirje</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE">Malli</string>
+   <string name="PLG_WC_DOWNLOAD_DOCUMENT">Lataa asiakirja</string>
    <string name="PLG_WC_FILENAME">Kirjeenvaihto</string>
-   <string name="PLG_WC_SELECTION">Valinta</string>
-   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">Yksittäinen vastaanottaja</string>
+   <string name="PLG_WC_SELECTION">Lähettäjä ja vastaanottaja</string>
+   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">Syötä vastaanottajan tiedot käsin</string>
+   <string name="PLG_WC_DESCRIPTION">Luo yksittäisiä kirjeitä ja joukkokirjeitä Word-mallien pohjalta.</string>
+   <string name="PLG_WC_RESTRICT_ROLES">Rajoita käyttö valittuihin rooleihin</string>
+   <string name="PLG_WC_ROLES">Sallitut roolit</string>
+   <string name="PLG_WC_ROLES_DESC">Kun käyttöä on rajoitettu, vain valittujen roolien jäsenet voivat käyttää lisäosaa.</string>
+   <string name="PLG_WC_SORT_FIELD">Numeerinen profiilikenttä tulostusjärjestystä varten</string>
+   <string name="PLG_WC_NO_RECIPIENTS">Valitussa roolissa ei ole vastaanottajia, joiden jäsenyyden tila vastaa valintaa.</string>
+   <string name="PLG_WC_DOCUMENT_ERROR">Word-asiakirjan luominen epäonnistui. Tarkista valittu DOCX-malli.</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">Word-vientiin tarvittavat kirjastot puuttuvat. Suorita komento ”composer install” lisäosan kansiossa.</string>
 </resources>

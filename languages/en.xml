@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-   <string name="PLG_WC_ADDRESS_USER">Use my address as sender</string>
-   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Create written communication</string>
-   <string name="PLG_WC_CHOOSE_TEMPLATE">Choose template</string>
+   <string name="PLG_WC_ADDRESS_USER">Use my sender details</string>
+   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Create letter</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE">Template</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">Download document</string>
    <string name="PLG_WC_FILENAME">Correspondence</string>
-   <string name="PLG_WC_SELECTION">Selection</string>
-   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">Individual recipient</string>
+   <string name="PLG_WC_SELECTION">Sender and recipient</string>
+   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">Enter recipient manually</string>
    <string name="PLG_WC_DESCRIPTION">Create letters and form letters from Word templates.</string>
    <string name="PLG_WC_RESTRICT_ROLES">Restrict access to selected roles</string>
    <string name="PLG_WC_ROLES">Allowed roles</string>
-   <string name="PLG_WC_ROLES_DESC">Select the roles allowed to use the plugin when role restrictions are enabled.</string>
-   <string name="PLG_WC_SORT_FIELD">Profile field for numeric printing order</string>
-   <string name="PLG_WC_NO_RECIPIENTS">The selected role has no recipients for this membership status.</string>
+   <string name="PLG_WC_ROLES_DESC">When access is restricted, only members of the selected roles can use the plugin.</string>
+   <string name="PLG_WC_SORT_FIELD">Numeric profile field for print order</string>
+   <string name="PLG_WC_NO_RECIPIENTS">No recipients in the selected role match the chosen membership status.</string>
    <string name="PLG_WC_DOCUMENT_ERROR">The Word document could not be created. Check the selected DOCX template.</string>
-   <string name="PLG_WC_DEPENDENCIES_MISSING">The plugin dependencies are missing. Install them with Composer in the plugin directory.</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">The libraries needed for Word export are missing. Run “composer install” in the plugin directory.</string>
 </resources>

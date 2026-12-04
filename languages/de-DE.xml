@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-   <string name="PLG_WC_ADDRESS_USER">Meine Adresse als Absender verwenden</string>
-   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Briefdokument erstellen</string>
-   <string name="PLG_WC_CHOOSE_TEMPLATE">Vorlage auswählen:</string>
+   <string name="PLG_WC_ADDRESS_USER">Meine Absenderdaten übernehmen</string>
+   <string name="PLG_WC_CREATE_WRITTEN_COMMUNICATIONS">Brief erstellen</string>
+   <string name="PLG_WC_CHOOSE_TEMPLATE">Vorlage</string>
    <string name="PLG_WC_DOWNLOAD_DOCUMENT">Dokument herunterladen</string>
    <string name="PLG_WC_FILENAME">Briefdokument</string>
-   <string name="PLG_WC_SELECTION">Auswahl:</string>
-   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">individueller Empfänger</string>
+   <string name="PLG_WC_SELECTION">Absender und Empfänger</string>
+   <string name="PLG_WC_INDIVIDUAL_RECIPIENT">Empfänger manuell eingeben</string>
    <string name="PLG_WC_DESCRIPTION">Erstellt Briefe und Serienbriefe aus Word-Vorlagen.</string>
    <string name="PLG_WC_RESTRICT_ROLES">Zugriff auf ausgewählte Rollen beschränken</string>
    <string name="PLG_WC_ROLES">Zugelassene Rollen</string>
-   <string name="PLG_WC_ROLES_DESC">Wählen Sie die Rollen, die das Plugin bei aktiver Rollenbeschränkung verwenden dürfen.</string>
-   <string name="PLG_WC_SORT_FIELD">Profilfeld für die numerische Druckreihenfolge</string>
-   <string name="PLG_WC_NO_RECIPIENTS">Die ausgewählte Rolle hat für diesen Mitgliedsstatus keine Empfänger.</string>
+   <string name="PLG_WC_ROLES_DESC">Wenn die Zugriffsbeschränkung aktiv ist, können nur Mitglieder der ausgewählten Rollen das Plugin verwenden.</string>
+   <string name="PLG_WC_SORT_FIELD">Numerisches Profilfeld für die Druckreihenfolge</string>
+   <string name="PLG_WC_NO_RECIPIENTS">In der ausgewählten Rolle gibt es keine Empfänger mit dem gewählten Mitgliedschaftsstatus.</string>
    <string name="PLG_WC_DOCUMENT_ERROR">Das Word-Dokument konnte nicht erstellt werden. Prüfen Sie die ausgewählte DOCX-Vorlage.</string>
-   <string name="PLG_WC_DEPENDENCIES_MISSING">Die Plugin-Abhängigkeiten fehlen. Installieren Sie diese mit Composer im Plugin-Verzeichnis.</string>
+   <string name="PLG_WC_DEPENDENCIES_MISSING">Es fehlen Bibliotheken für den Word-Export. Führen Sie im Plugin-Verzeichnis „composer install“ aus.</string>
 </resources>
