@@ -11,6 +11,7 @@ use ZipArchive;
 
 require_once dirname(__DIR__, 2) . '/src/DocumentNumbering.php';
 require_once dirname(__DIR__, 2) . '/src/LetterDocument.php';
+require_once dirname(__DIR__, 2) . '/src/OpenDocumentLetter.php';
 
 final class LetterDocumentTest extends TestCase
 {
@@ -87,6 +88,55 @@ final class LetterDocumentTest extends TestCase
         }
     }
 
+    /** @dataProvider openDocumentTemplates */
+    public function testRendersOpenDocumentLetters(string $template): void
+    {
+        self::assertSame('odt', LetterDocument::downloadExtension($template));
+        $original = new ZipArchive();
+        self::assertTrue($original->open($template));
+        $styles = $original->getFromName('styles.xml');
+        $original->close();
+
+        $output = LetterDocument::create($template,
+            '<p><strong><span style="font-size: 32px">Message &amp; Grüße</span></strong><br>Second line</p>'
+            . '<ol><li>First item</li><li>Second item</li></ol><table><tr><td>Cell text</td></tr></table>',
+            array('Subject' => 'Subject & <test>'),
+            array(
+                array('Recipient_Street' => 'First street', 'Recipient_Name' => 'One & Two'),
+                array('Recipient_Street' => 'Second street', 'Recipient_Name' => 'Three')
+            ));
+        try {
+            $archive = new ZipArchive();
+            self::assertTrue($archive->open($output, ZipArchive::CHECKCONS));
+            self::assertSame('application/vnd.oasis.opendocument.text', $archive->getFromName('mimetype'));
+            self::assertSame(ZipArchive::CM_STORE, $archive->statName('mimetype')['comp_method']);
+            self::assertStringContainsString('manifest:media-type="application/vnd.oasis.opendocument.text"',
+                $archive->getFromName('META-INF/manifest.xml'));
+            self::assertSame($styles, $archive->getFromName('styles.xml'));
+            $document = new DOMDocument();
+            self::assertTrue($document->loadXML($archive->getFromName('content.xml'), LIBXML_NONET));
+            $archive->close();
+
+            $xpath = new DOMXPath($document);
+            foreach (array('text' => 'text', 'style' => 'style', 'table' => 'table', 'fo' => 'xsl-fo-compatible') as $prefix => $namespace) {
+                $xpath->registerNamespace($prefix, 'urn:oasis:names:tc:opendocument:xmlns:' . $namespace . ':1.0');
+            }
+            self::assertStringNotContainsString('${Communication}', $document->textContent);
+            self::assertStringContainsString('One & Two', $document->textContent);
+            self::assertStringContainsString('Three', $document->textContent);
+            self::assertSame(2, $xpath->query('//text:span[text()="Subject & <test>"]')->length);
+            self::assertSame(2, $xpath->query('//text:p[text:span="Message & Grüße"]/text:line-break')->length);
+            self::assertSame(2, $xpath->query('//text:list[count(text:list-item)=2]')->length);
+            self::assertSame(2, $xpath->query('//table:table//text:span[text()="Cell text"]')->length);
+            self::assertSame(1, $xpath->query('//style:paragraph-properties[@fo:break-after="page"]')->length);
+            $font = $xpath->evaluate('string((//text:span[text()="Message & Grüße"])[1]/@text:style-name)');
+            self::assertSame(1, $xpath->query('//style:style[@style:name="' . $font . '"]'
+                . '/style:text-properties[@fo:font-weight="bold" and @fo:font-size="24pt"]')->length);
+        } finally {
+            unlink($output);
+        }
+    }
+
     private static function readXml(ZipArchive $archive, string $part): DOMXPath
     {
         $document = new DOMDocument();
@@ -100,6 +150,13 @@ final class LetterDocumentTest extends TestCase
     {
         foreach (glob(dirname(__DIR__, 2) . '/docx-templates/example-letter-*.docx') as $template) {
             yield basename($template) => array($template);
+        }
+    }
+
+    public static function openDocumentTemplates(): iterable
+    {
+        foreach (array('de', 'en') as $locale) {
+            yield $locale => array(dirname(__DIR__, 2) . '/docx-templates/example-letter-' . $locale . '.ott');
         }
     }
 }

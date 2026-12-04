@@ -1,6 +1,7 @@
 <?php
 
 use Admidio\Infrastructure\Exception;
+use Admidio\Infrastructure\Utils\FileSystemUtils;
 use AdmidioPlugin\WrittenCommunication\Correspondence;
 use AdmidioPlugin\WrittenCommunication\LetterDocument;
 
@@ -81,8 +82,9 @@ try {
 
     $output = LetterDocument::create($template, $values['plg_wc_editor'] ?? '', $common, $recipients);
     try {
-        $filename = $gL10n->get('PLG_WC_FILENAME') . '_' . $date->format('Y-m-d') . '.docx';
-        header('Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+        $extension = LetterDocument::downloadExtension($template);
+        $filename = $gL10n->get('PLG_WC_FILENAME') . '_' . $date->format('Y-m-d') . '.' . $extension;
+        header('Content-Type: ' . FileSystemUtils::getFileMimeType($filename));
         header("Content-Disposition: attachment; filename*=UTF-8''" . rawurlencode($filename));
         readfile($output);
     } finally {

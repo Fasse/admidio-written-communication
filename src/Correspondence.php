@@ -58,20 +58,25 @@ final class Correspondence
             $directory = new Folder($gDb);
             $directory->getFolderForDownload($folder);
             foreach ($directory->getFilesWithProperties() as $file) {
-                if ($file['fil_exists'] && !str_starts_with($file['fil_name'], '~$')
-                    && strtolower(pathinfo($file['fil_name'], PATHINFO_EXTENSION)) === 'docx') {
+                if ($file['fil_exists'] && self::isTemplateFilename($file['fil_name'])) {
                     $templates[hash('sha256', $file['fil_name'])] = $directory->getFullFolderPath() . '/' . $file['fil_name'];
                 }
             }
         } else {
-            foreach (glob($plugin->path . '/docx-templates/*.docx') ?: array() as $path) {
+            foreach (glob($plugin->path . '/docx-templates/*') ?: array() as $path) {
                 $filename = basename($path);
-                if (!str_starts_with($filename, '~$')) {
+                if (is_file($path) && self::isTemplateFilename($filename)) {
                     $templates[hash('sha256', $filename)] = $path;
                 }
             }
         }
         return $templates;
+    }
+
+    private static function isTemplateFilename(string $filename): bool
+    {
+        return !str_starts_with($filename, '~$') && !str_starts_with($filename, '.')
+            && in_array(strtolower(pathinfo($filename, PATHINFO_EXTENSION)), array('docx', 'ott'), true);
     }
 
     public static function roles(bool $active): array

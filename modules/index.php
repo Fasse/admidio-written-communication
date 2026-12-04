@@ -27,7 +27,7 @@ try {
 
     $templates = array();
     foreach (Correspondence::templates($plugin) as $id => $path) {
-        $templates[$id] = SecurityUtils::encodeHTML(pathinfo($path, PATHINFO_FILENAME));
+        $templates[$id] = SecurityUtils::encodeHTML(basename($path));
     }
     $form->addSelectBox('plg_wc_template', $gL10n->get('PLG_WC_CHOOSE_TEMPLATE'), $templates,
         array('property' => FormPresenter::FIELD_REQUIRED));

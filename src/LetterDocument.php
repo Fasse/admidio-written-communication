@@ -21,10 +21,16 @@ final class LetterDocument
 {
     private const WORD_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 
+    public static function downloadExtension(string $template): string
+    {
+        return strtolower(pathinfo($template, PATHINFO_EXTENSION)) === 'ott' ? 'odt' : 'docx';
+    }
+
     /** Builds a download in a private temporary file. The caller removes it after streaming it. */
     public static function create(string $template, string $html, array $common, array $recipients): string
     {
-        [$message, $numbering] = self::convertMessage($html);
+        $openDocument = self::downloadExtension($template) === 'odt';
+        [$message, $styles] = self::convertMessage($html, $openDocument);
         $output = self::temporaryFile();
         try {
             if (!copy($template, $output)) {
@@ -35,11 +41,15 @@ final class LetterDocument
                 throw new Exception('PLG_WC_DOCUMENT_ERROR');
             }
             try {
-                $listIds = $numbering === false ? array()
-                    : DocumentNumbering::merge($archive, $message, self::parse($numbering), count($recipients));
-                $xml = $archive->getFromName('word/document.xml');
-                if ($xml === false || !$archive->addFromString('word/document.xml', self::merge($xml, $message, $common, $recipients, $listIds))) {
-                    throw new Exception('PLG_WC_DOCUMENT_ERROR');
+                if ($openDocument) {
+                    OpenDocumentLetter::merge($archive, $message, self::parse((string)$styles), $common, $recipients);
+                } else {
+                    $listIds = $styles === false ? array()
+                        : DocumentNumbering::merge($archive, $message, self::parse($styles), count($recipients));
+                    $xml = $archive->getFromName('word/document.xml');
+                    if ($xml === false || !$archive->addFromString('word/document.xml', self::merge($xml, $message, $common, $recipients, $listIds))) {
+                        throw new Exception('PLG_WC_DOCUMENT_ERROR');
+                    }
                 }
             } finally {
                 $saved = $archive->close();
@@ -80,7 +90,7 @@ final class LetterDocument
     }
 
     /** @return array{DOMDocument, string|false} */
-    private static function convertMessage(string $html): array
+    private static function convertMessage(string $html, bool $openDocument): array
     {
         $autoload = dirname(__DIR__) . '/vendor/autoload.php';
         if (!is_file($autoload)) {
@@ -114,7 +124,7 @@ final class LetterDocument
             $escaping = Settings::isOutputEscapingEnabled();
             Settings::setOutputEscapingEnabled(true);
             try {
-                IOFactory::createWriter($word, 'Word2007')->save($temporary);
+                IOFactory::createWriter($word, $openDocument ? 'ODText' : 'Word2007')->save($temporary);
             } finally {
                 Settings::setOutputEscapingEnabled($escaping);
             }
@@ -123,6 +133,9 @@ final class LetterDocument
                 throw new Exception('PLG_WC_DOCUMENT_ERROR');
             }
             try {
+                if ($openDocument) {
+                    return array(self::parse((string)$archive->getFromName('content.xml')), $archive->getFromName('styles.xml'));
+                }
                 return array(
                     self::normalizeMessageBreaks(self::parse((string)$archive->getFromName('word/document.xml'))),
                     $archive->getFromName('word/numbering.xml')
