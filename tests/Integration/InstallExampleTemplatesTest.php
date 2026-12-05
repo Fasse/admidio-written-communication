@@ -12,7 +12,6 @@ use Admidio\Infrastructure\Utils\FileSystemUtils;
 use Admidio\Preferences\Service\PreferenceDefinitions;
 use Admidio\Tests\Support\FilesystemTestCase;
 use AdmidioPlugin\WrittenCommunication\Correspondence;
-use AdmidioPlugin\WrittenCommunication\Service\UpdateStepsCode;
 use ReflectionProperty;
 
 /**
@@ -58,7 +57,10 @@ final class InstallExampleTemplatesTest extends FilesystemTestCase
             $custom = $this->createFixtureFile($directory, 'example-letter-de.dotx', 'customized template');
             $missing = $directory . '/example-letter-en.ott';
             unlink($missing);
-            UpdateStepsCode::installExampleTemplates();
+            PluginInstaller::update($plugin);
+            self::assertFileDoesNotExist($missing);
+
+            require $package . '/db_scripts/install.php';
 
             self::assertSame('customized template', file_get_contents($custom));
             self::assertFileEquals($plugin->path . '/letter-templates/example-letter-en.ott', $missing);

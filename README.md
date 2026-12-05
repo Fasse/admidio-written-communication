@@ -20,7 +20,7 @@ Existing settings are resolved per organization. If this version (5.0.0) is alre
 
 ## Letter templates
 
-Installation creates `adm_my_files/written-communications/` and copies the bundled DOTX and OTT examples there if the corresponding filenames are free. You can edit those copies or create a template in Word or LibreOffice Writer.
+On Admidio versions that support `db_scripts/install.php`, installing the plugin creates `adm_my_files/written-communications/` and copies the bundled DOTX and OTT examples whose filenames are free. You can edit those copies or create a template in Word or LibreOffice Writer. Older Core versions can still use the bundled examples directly.
 
 Put shared templates directly in `adm_my_files/written-communications/`. For templates specific to one organization, create a subfolder named exactly like its Admidio short name, including capitalization. For example, for an organization with the short name `VereinA`, put the files in `adm_my_files/written-communications/VereinA/`. Templates in the former `adm_my_files/written-communication/` folder remain available. Within each scope, the new folder takes precedence when a filename exists in both locations.
 
