@@ -3,8 +3,8 @@
     "name": "PLG_WC_CREATE_WRITTEN_COMMUNICATIONS",
     "description": "PLG_WC_DESCRIPTION",
     "version": "5.0.0",
-    "author": "Thomas-RCV",
-    "url": "https://www.admidio.org",
+    "author": "Fasse",
+    "url": "https://www.admidio.org/dokuwiki/doku.php?id=en:plugins:written_communications",
     "icon": "bi-file-earmark-word",
     "requires": {
         "admidio": ">=6.0",
