@@ -16,13 +16,15 @@ The plugin manager controls role restrictions and the optional numeric printing 
 
 When the manager replaces a legacy plugin, its installation imports `$plg_wc_roleAccess`, `$plg_wc_roleArray` and `$plg_wc_printingSequenceFieldName` from the old configuration. If the earlier Admidio 6 package with ID `written_communications` was installed, the new installation copies its three saved settings for each organization. Enable the new ID and use its new menu entry. The old component and its files can be removed separately after checking the new installation. Copy any local placeholder configuration to the new plugin's `config.legacy.php` before removing the old plugin.
 
-Existing settings are resolved per organization. If this version (5.0.0) is already installed, review and save its settings in each organization to persist the role IDs. Where a legacy number matches both a role name and an unrelated role ID, select the intended role explicitly.
+Existing settings are resolved per organization. If version 5.0.0 is already installed, review and save its settings in each organization to persist the role IDs. Where a legacy number matches both a role name and an unrelated role ID, select the intended role explicitly.
 
 ## Letter templates
 
-On Admidio versions that support `db_scripts/install.php`, installing the plugin creates `adm_my_files/written-communications/` and copies the bundled DOTX and OTT examples whose filenames are free. You can edit those copies or create a template in Word or LibreOffice Writer. Older Core versions can still use the bundled examples directly.
+On Admidio versions that support `db_scripts/install.php`, installing the plugin creates `adm_my_files/written-communication/` and copies the bundled DOTX and OTT examples whose filenames are free. You can edit those copies or create a template in Word or LibreOffice Writer. Older Core versions can still use the bundled examples directly.
 
-Put shared templates directly in `adm_my_files/written-communications/`. For templates specific to one organization, create a subfolder named exactly like its Admidio short name, including capitalization. For example, for an organization with the short name `VereinA`, put the files in `adm_my_files/written-communications/VereinA/`. Templates in the former `adm_my_files/written-communication/` folder remain available. Within each scope, the new folder takes precedence when a filename exists in both locations.
+Put shared templates directly in `adm_my_files/written-communication/`. For templates specific to one organization, create a subfolder named exactly like its Admidio short name, including capitalization. For example, for an organization with the short name `VereinA`, put the files in `adm_my_files/written-communication/VereinA/`.
+
+The update to 5.0.1 renames `adm_my_files/written-communications/` to `adm_my_files/written-communication/`. If both directories exist, the update stops. Move the templates you want to keep into `written-communication`, move the old directory out of `adm_my_files`, then retry the update.
 
 The letter form uses the following sources in order.
 
@@ -30,7 +32,7 @@ The letter form uses the following sources in order.
 2. The current organization's short-name subfolder, when it contains supported files.
 3. The shared folder, when it contains supported files directly in that folder.
 
-The bundled examples in `letter-templates/` are only used during installation. If no templates are available, place a template or a copy of a bundled example in `adm_my_files/written-communications/`.
+The bundled examples in `letter-templates/` are only used during installation. If no templates are available, place a template or a copy of a bundled example in `adm_my_files/written-communication/`.
 
 To create a template, follow these steps.
 
@@ -84,7 +86,7 @@ For a local installation test, build the ZIP from the plugin directory after ins
 
 ```sh
 package_dir=$(mktemp -d)
-zip -qr "$package_dir/written-communication-5.0.0.zip" \
+zip -qr "$package_dir/written-communication-5.0.1.zip" \
     plugin.json plugin.php composer.json composer.lock LICENSE README.md \
     db_scripts letter-templates languages modules src templates vendor \
     -x '*/.DS_Store' '*/~$*'

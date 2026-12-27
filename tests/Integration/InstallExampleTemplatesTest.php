@@ -2,6 +2,7 @@
 
 namespace AdmidioPlugin\WrittenCommunication\Tests;
 
+use Admidio\Components\Entity\ComponentUpdate;
 use Admidio\Hooks\Hooks;
 use Admidio\Infrastructure\Plugins\Plugin;
 use Admidio\Infrastructure\Plugins\PluginInstaller;
@@ -15,20 +16,22 @@ use AdmidioPlugin\WrittenCommunication\Correspondence;
 use ReflectionProperty;
 
 /**
- * Exercises template provisioning through Admidio's plugin installer.
+ * Exercises template provisioning and migration through Admidio's plugin installer.
  */
 final class InstallExampleTemplatesTest extends FilesystemTestCase
 {
     /**
-     * Verify that installation copies the examples and a retry fills gaps without overwriting edited files.
+     * Verify that installation provisions examples, retries preserve edits, and upgrading moves existing templates.
      */
-    public function testInstallationCreatesTemplateDirectoryAndRerunPreservesExistingFiles(): void
+    public function testInstallationAndUpgradePreserveTemplates(): void
     {
-        $directory = $this->getTestDataRoot() . '/written-communications';
-        if (file_exists($directory) || is_link($directory)) {
-            self::markTestSkipped('This regression test needs an unused template directory inside the test data root.');
+        $directory = $this->getTestDataRoot() . '/written-communication';
+        $oldDirectory = $this->getTestDataRoot() . '/written-communications';
+        if (file_exists($directory) || is_link($directory) || file_exists($oldDirectory) || is_link($oldDirectory)) {
+            self::markTestSkipped('This regression test needs unused template directories inside the test data root.');
         }
         $this->registerCleanupPath($directory);
+        $this->registerCleanupPath($oldDirectory);
 
         $pluginsPath = $this->createIsolatedDirectory('written-communication-install');
         $source = dirname(__DIR__, 2);
@@ -46,9 +49,15 @@ final class InstallExampleTemplatesTest extends FilesystemTestCase
         $previousPreferences = $registered->getValue();
         try {
             PluginRegistry::setPluginsPath($pluginsPath);
+            FileSystemUtils::createDirectoryIfNotExists($oldDirectory);
+            $oldTemplate = $this->createFixtureFile($oldDirectory, 'old-template.dotx', 'old template');
             PluginInstaller::install($plugin, false);
 
             self::assertDirectoryExists($directory);
+            self::assertSame('old template', file_get_contents($oldTemplate));
+            self::assertFileDoesNotExist($directory . '/old-template.dotx');
+            unlink($oldTemplate);
+            rmdir($oldDirectory);
             foreach (array('example-letter-de.dotx', 'example-letter-de.ott', 'example-letter-en.dotx', 'example-letter-en.ott') as $filename) {
                 self::assertFileEquals($plugin->path . '/letter-templates/' . $filename, $directory . '/' . $filename);
             }
@@ -64,6 +73,25 @@ final class InstallExampleTemplatesTest extends FilesystemTestCase
 
             self::assertSame('customized template', file_get_contents($custom));
             self::assertFileEquals($plugin->path . '/letter-templates/example-letter-en.ott', $missing);
+
+            $organizationDirectory = $directory . '/VereinA';
+            FileSystemUtils::createDirectoryIfNotExists($organizationDirectory);
+            $organizationTemplate = $this->createFixtureFile($organizationDirectory, 'organization.dotx', 'organization template');
+            self::assertTrue(rename($directory, $oldDirectory));
+            self::assertSame(array(), Correspondence::templates());
+
+            $component = new ComponentUpdate($this->getDatabase());
+            $component->readDataById(PluginRegistry::getComponentId($plugin->id));
+            $component->setValue('com_version', '5.0.0');
+            $component->setValue('com_update_step', 20);
+            $component->save();
+            PluginRegistry::reset();
+            PluginInstaller::update($plugin);
+
+            self::assertDirectoryDoesNotExist($oldDirectory);
+            self::assertSame('customized template', file_get_contents($custom));
+            self::assertSame('organization template', file_get_contents($organizationTemplate));
+            self::assertContains($custom, array_values(Correspondence::templates()));
         } finally {
             Hooks::removeFilter(PluginPanel::HOOK, $plugin->id);
             PluginRegistry::setPluginsPath(null);

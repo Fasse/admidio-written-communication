@@ -2,5 +2,6 @@
 <update>
     <step id="10">UpdateStepsCode::importLegacySettings</step>
     <step id="20">UpdateStepsCode::migrateRoleIds</step>
+    <step id="30">UpdateStepsCode::renameTemplateDirectory</step>
     <step>stop</step>
 </update>

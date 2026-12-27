@@ -51,7 +51,7 @@ final class Correspondence
      */
     public static function sharedTemplateDirectory(): string
     {
-        return FOLDER_DATA . '/written-communications';
+        return FOLDER_DATA . '/' . self::ID;
     }
 
     /**
@@ -90,28 +90,20 @@ final class Correspondence
         }
         if ($templates === array()) {
             $sharedDirectory = ADMIDIO_PATH . self::sharedTemplateDirectory();
-            $legacyDirectory = ADMIDIO_PATH . FOLDER_DATA . '/' . self::ID;
-            $sources = array(array($sharedDirectory, $legacyDirectory));
+            $sources = array($sharedDirectory);
             $shortname = (string)$gCurrentOrganization->getValue('org_shortname', 'database');
             if (StringUtils::strValidCharacters($shortname, 'noSpecialChar') && !in_array($shortname, array('.', '..'), true)
                 && (DIRECTORY_SEPARATOR !== '\\' || !str_ends_with($shortname, '.'))) {
-                array_unshift($sources, array($sharedDirectory . '/' . $shortname, $legacyDirectory . '/' . $shortname));
+                array_unshift($sources, $sharedDirectory . '/' . $shortname);
             }
 
-            foreach ($sources as $directories) {
-                $files = array();
-                foreach ($directories as $directory) {
-                    foreach (glob($directory . '/*') ?: array() as $path) {
-                        $filename = basename($path);
-                        if (is_file($path) && self::isTemplateFilename($filename)) {
-                            $files[$filename] ??= $path;
-                        }
-                    }
-                }
-                if ($files !== array()) {
-                    foreach ($files as $path) {
+            foreach ($sources as $directory) {
+                foreach (glob($directory . '/*') ?: array() as $path) {
+                    if (is_file($path) && self::isTemplateFilename(basename($path))) {
                         $templates[hash('sha256', 'file:' . $path)] = $path;
                     }
+                }
+                if ($templates !== array()) {
                     break;
                 }
             }

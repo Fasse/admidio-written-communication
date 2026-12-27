@@ -3,6 +3,7 @@
 namespace AdmidioPlugin\WrittenCommunication\Service;
 
 use Admidio\Infrastructure\Database;
+use Admidio\Infrastructure\Exception;
 use Admidio\Organizations\Entity\Organization;
 use AdmidioPlugin\WrittenCommunication\Correspondence;
 use AdmidioPlugin\WrittenCommunication\RoleSelection;
@@ -84,5 +85,27 @@ final class UpdateStepsCode
             $settings->set(RoleSelection::SETTING, array_column($roles, 'rol_id'));
         }
         $gSettingsManager?->resetAll();
+    }
+
+    /**
+     * Rename the former template directory, preserving its files and organization subfolders.
+     * @throws Exception If the destination already exists or the directory cannot be renamed.
+     */
+    public static function renameTemplateDirectory(): void
+    {
+        $oldDirectory = FOLDER_DATA . '/written-communications';
+        $source = ADMIDIO_PATH . $oldDirectory;
+        if (!file_exists($source) && !is_link($source)) {
+            return;
+        }
+
+        $newDirectory = Correspondence::sharedTemplateDirectory();
+        $destination = ADMIDIO_PATH . $newDirectory;
+        if (file_exists($destination) || is_link($destination)) {
+            throw new Exception('SYS_FOLDER_EXISTS', array($newDirectory));
+        }
+        if (!is_dir($source) || is_link($source) || !@rename($source, $destination)) {
+            throw new Exception('SYS_FOLDER_RENAME_ERROR', array($oldDirectory));
+        }
     }
 }
