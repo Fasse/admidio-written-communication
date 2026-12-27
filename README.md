@@ -26,11 +26,9 @@ Put shared templates directly in `adm_my_files/written-communication/`. For temp
 
 The update to 5.0.1 renames `adm_my_files/written-communications/` to `adm_my_files/written-communication/`. If both directories exist, the update stops. Move the templates you want to keep into `written-communication`, move the old directory out of `adm_my_files`, then retry the update.
 
-The letter form uses the following sources in order.
+For filesystem templates, the letter form uses the organization's short-name subfolder when it contains supported files. Otherwise it uses the shared folder.
 
-1. The organization's `MSWord_Templates` folder under **Documents & Files**, when it contains supported files the current user can access. Its folder and file permissions apply.
-2. The current organization's short-name subfolder, when it contains supported files.
-3. The shared folder, when it contains supported files directly in that folder.
+The update to 5.1.0 sets the template folder to the organization's existing `MSWord_Templates` folder directly under the **Documents & Files** root when the setting is empty.
 
 In the plugin settings, choose a **Template folder in Documents & Files** to add another source for the organization. The selector shows the paths of folders you can open. The letter form adds supported files directly in the selected folder and checks folder and file permissions for each user. Choose **None** to clear the selection.
 
@@ -40,7 +38,7 @@ To create a template, follow these steps.
 
 1. Type or paste each placeholder as ordinary text in the document body. Include the dollar sign and braces, and match the capitalization exactly. For example, type `Subject: ${Subject}` to place the subject next to a fixed label.
 2. Put `${Communication}` in its own paragraph to insert the formatted text from the letter editor. Use **Enter** before and after the placeholder to give it a dedicated paragraph.
-3. Save the file as a Word template (`.dotx`) or an OpenDocument text template (`.ott`). You can also use a Word document (`.docx`) or an OpenDocument text document (`.odt`) as a template. Put the file in one of the directories above. To upload through Admidio, create `MSWord_Templates` directly under your organization's **Documents & Files** root and upload the file there.
+3. Save the file as a Word template (`.dotx`) or an OpenDocument text template (`.ott`). You can also use a Word document (`.docx`) or an OpenDocument text document (`.odt`) as a template. Put the file in one of the filesystem directories above or upload it to the folder selected in the plugin settings.
 
 Headers and footers can contain fixed content. Place placeholders in the document body, where the plugin performs replacements.
 

@@ -62,43 +62,31 @@ final class Correspondence
      */
     public static function templates(): array
     {
-        global $gDb, $gCurrentOrgId, $gCurrentOrganization;
+        global $gDb, $gCurrentOrganization;
 
-        $folder = $gDb->queryPrepared(
-            'SELECT child.fol_uuid
-               FROM ' . TBL_FOLDERS . ' child
-         INNER JOIN ' . TBL_FOLDERS . ' root ON root.fol_id = child.fol_fol_id_parent
-              WHERE root.fol_fol_id_parent IS NULL AND root.fol_org_id = ? AND child.fol_name = ?
-                AND root.fol_type = ? AND child.fol_type = ? AND child.fol_org_id = ?',
-            array($gCurrentOrgId, 'MSWord_Templates', 'DOCUMENTS', 'DOCUMENTS', $gCurrentOrgId)
-        )->fetchColumn();
+        $templates = array();
+        $sharedDirectory = ADMIDIO_PATH . self::sharedTemplateDirectory();
+        $sources = array($sharedDirectory);
+        $shortname = (string)$gCurrentOrganization->getValue('org_shortname', 'database');
+        if (StringUtils::strValidCharacters($shortname, 'noSpecialChar') && !in_array($shortname, array('.', '..'), true)
+            && (DIRECTORY_SEPARATOR !== '\\' || !str_ends_with($shortname, '.'))) {
+            array_unshift($sources, $sharedDirectory . '/' . $shortname);
+        }
 
-        $documents = new DocumentsService($gDb);
-        $templates = $folder === false ? array() : self::documentTemplates($documents, $folder);
-        if ($templates === array()) {
-            $sharedDirectory = ADMIDIO_PATH . self::sharedTemplateDirectory();
-            $sources = array($sharedDirectory);
-            $shortname = (string)$gCurrentOrganization->getValue('org_shortname', 'database');
-            if (StringUtils::strValidCharacters($shortname, 'noSpecialChar') && !in_array($shortname, array('.', '..'), true)
-                && (DIRECTORY_SEPARATOR !== '\\' || !str_ends_with($shortname, '.'))) {
-                array_unshift($sources, $sharedDirectory . '/' . $shortname);
+        foreach ($sources as $directory) {
+            foreach (glob($directory . '/*') ?: array() as $path) {
+                if (is_file($path) && self::isTemplateFilename(basename($path))) {
+                    $templates[hash('sha256', 'file:' . $path)] = $path;
+                }
             }
-
-            foreach ($sources as $directory) {
-                foreach (glob($directory . '/*') ?: array() as $path) {
-                    if (is_file($path) && self::isTemplateFilename(basename($path))) {
-                        $templates[hash('sha256', 'file:' . $path)] = $path;
-                    }
-                }
-                if ($templates !== array()) {
-                    break;
-                }
+            if ($templates !== array()) {
+                break;
             }
         }
         $pluginSettings = PluginRegistry::get(self::ID)?->getSettingValues() ?? array();
         $configuredFolder = $pluginSettings[self::TEMPLATE_FOLDER_SETTING] ?? '';
-        if ($configuredFolder !== '' && $configuredFolder !== $folder) {
-            $templates += self::documentTemplates($documents, $configuredFolder);
+        if ($configuredFolder !== '') {
+            $templates += self::documentTemplates(new DocumentsService($gDb), $configuredFolder);
         }
 
         return $templates;

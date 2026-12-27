@@ -108,4 +108,33 @@ final class UpdateStepsCode
             throw new Exception('SYS_FOLDER_RENAME_ERROR', array($oldDirectory));
         }
     }
+
+    /**
+     * Set the template folder for organizations that used the legacy folder and have no selection yet.
+     */
+    public static function migrateTemplateFolder(): void
+    {
+        global $gSettingsManager;
+
+        $folders = self::$db->queryPrepared(
+            'SELECT child.fol_org_id, child.fol_uuid
+               FROM ' . TBL_FOLDERS . ' child
+         INNER JOIN ' . TBL_FOLDERS . ' root ON root.fol_id = child.fol_fol_id_parent
+                                          AND root.fol_org_id = child.fol_org_id
+              WHERE root.fol_fol_id_parent IS NULL
+                AND root.fol_type = ? AND child.fol_type = ? AND child.fol_name = ?
+           ORDER BY child.fol_id',
+            array('DOCUMENTS', 'DOCUMENTS', 'MSWord_Templates')
+        )->fetchAll();
+
+        $name = Correspondence::TEMPLATE_FOLDER_SETTING;
+        foreach ($folders as $folder) {
+            $organization = new Organization(self::$db, (int)$folder['fol_org_id']);
+            $settings = $organization->getSettingsManager();
+            if (!$settings->has($name) || $settings->getString($name) === '') {
+                $settings->set($name, $folder['fol_uuid']);
+            }
+        }
+        $gSettingsManager?->resetAll();
+    }
 }

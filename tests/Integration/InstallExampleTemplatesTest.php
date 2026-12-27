@@ -3,6 +3,8 @@
 namespace AdmidioPlugin\WrittenCommunication\Tests;
 
 use Admidio\Components\Entity\ComponentUpdate;
+use Admidio\Documents\Entity\File;
+use Admidio\Documents\Entity\Folder;
 use Admidio\Hooks\Hooks;
 use Admidio\Infrastructure\Plugins\Plugin;
 use Admidio\Infrastructure\Plugins\PluginInstaller;
@@ -13,6 +15,7 @@ use Admidio\Infrastructure\Utils\FileSystemUtils;
 use Admidio\Preferences\Service\PreferenceDefinitions;
 use Admidio\Tests\Support\FilesystemTestCase;
 use AdmidioPlugin\WrittenCommunication\Correspondence;
+use AdmidioPlugin\WrittenCommunication\Service\UpdateStepsCode;
 use ReflectionProperty;
 
 /**
@@ -25,6 +28,8 @@ final class InstallExampleTemplatesTest extends FilesystemTestCase
      */
     public function testInstallationAndUpgradePreserveTemplates(): void
     {
+        global $gSettingsManager;
+
         $directory = $this->getTestDataRoot() . '/written-communication';
         $oldDirectory = $this->getTestDataRoot() . '/written-communications';
         if (file_exists($directory) || is_link($directory) || file_exists($oldDirectory) || is_link($oldDirectory)) {
@@ -51,9 +56,30 @@ final class InstallExampleTemplatesTest extends FilesystemTestCase
             PluginRegistry::setPluginsPath($pluginsPath);
             FileSystemUtils::createDirectoryIfNotExists($oldDirectory);
             $oldTemplate = $this->createFixtureFile($oldDirectory, 'old-template.dotx', 'old template');
+            $gSettingsManager->set('documents_files_module_enabled', '2');
+            $root = new Folder($this->getDatabase());
+            $root->getFolderForDownload('');
+            $legacyFolder = new Folder($this->getDatabase());
+            $legacyFolder->setValue('fol_type', 'DOCUMENTS');
+            $legacyFolder->setValue('fol_fol_id_parent', $root->getValue('fol_id'));
+            $legacyFolder->setValue('fol_name', 'MSWord_Templates');
+            $legacyFolder->setValue('fol_path', $root->getFolderPath());
+            $legacyFolder->setValue('fol_public', 1);
+            $legacyFolder->save();
+            $legacyPath = $legacyFolder->getFullFolderPath();
+            $this->registerCleanupPath($legacyPath);
+            FileSystemUtils::createDirectoryIfNotExists($legacyPath);
+            $legacyDocument = $this->createFixtureFile($legacyPath, 'legacy.docx', 'legacy template');
+            $file = new File($this->getDatabase());
+            $file->setValue('fil_fol_id', $legacyFolder->getValue('fol_id'));
+            $file->setValue('fil_name', 'legacy.docx');
+            $file->save();
+
             PluginInstaller::install($plugin, false);
 
             self::assertDirectoryExists($directory);
+            $folderSetting = Correspondence::TEMPLATE_FOLDER_SETTING;
+            self::assertSame('', $plugin->getSettingValues()[$folderSetting]);
             self::assertSame('old template', file_get_contents($oldTemplate));
             self::assertFileDoesNotExist($directory . '/old-template.dotx');
             unlink($oldTemplate);
@@ -92,6 +118,13 @@ final class InstallExampleTemplatesTest extends FilesystemTestCase
             self::assertSame('customized template', file_get_contents($custom));
             self::assertSame('organization template', file_get_contents($organizationTemplate));
             self::assertContains($custom, array_values(Correspondence::templates()));
+            self::assertSame($legacyFolder->getValue('fol_uuid'), $plugin->getSettingValues()[$folderSetting]);
+            self::assertContains($legacyDocument, array_values(Correspondence::templates()));
+
+            $gSettingsManager->set($folderSetting, $root->getValue('fol_uuid'));
+            UpdateStepsCode::migrateTemplateFolder();
+            self::assertSame($root->getValue('fol_uuid'), $plugin->getSettingValues()[$folderSetting]);
+            self::assertNotContains($legacyDocument, array_values(Correspondence::templates()));
         } finally {
             Hooks::removeFilter(PluginPanel::HOOK, $plugin->id);
             PluginRegistry::setPluginsPath(null);
