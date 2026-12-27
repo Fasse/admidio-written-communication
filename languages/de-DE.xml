@@ -13,6 +13,8 @@
    <string name="PLG_WC_ROLES">Zugelassene Rollen</string>
    <string name="PLG_WC_ROLES_DESC">Wenn die Zugriffsbeschränkung aktiv ist, können nur Mitglieder der ausgewählten Rollen das Plugin verwenden.</string>
    <string name="PLG_WC_SORT_FIELD">Numerisches Profilfeld für die Druckreihenfolge</string>
+   <string name="PLG_WC_TEMPLATE_FOLDER">Vorlagenordner in Dokumente &amp; Dateien</string>
+   <string name="PLG_WC_TEMPLATE_FOLDER_DESC">Word- und OpenDocument-Dateien in diesem Ordner stehen allen mit Leseberechtigung als Vorlagen zur Verfügung.</string>
    <string name="PLG_WC_NO_RECIPIENTS">In der ausgewählten Rolle gibt es keine Empfänger mit dem gewählten Mitgliedschaftsstatus.</string>
    <string name="PLG_WC_DOCUMENT_ERROR">Das Word-Dokument konnte nicht erstellt werden. Prüfen Sie die ausgewählte DOCX-Vorlage.</string>
    <string name="PLG_WC_DEPENDENCIES_MISSING">Es fehlen Bibliotheken für den Word-Export. Führen Sie im Plugin-Verzeichnis „composer install“ aus.</string>

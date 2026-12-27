@@ -13,6 +13,8 @@
    <string name="PLG_WC_ROLES">Allowed roles</string>
    <string name="PLG_WC_ROLES_DESC">When access is restricted, only members of the selected roles can use the plugin.</string>
    <string name="PLG_WC_SORT_FIELD">Numeric profile field for print order</string>
+   <string name="PLG_WC_TEMPLATE_FOLDER">Template folder in Documents &amp; Files</string>
+   <string name="PLG_WC_TEMPLATE_FOLDER_DESC">Word and OpenDocument files in this folder are available as templates to users who can access them.</string>
    <string name="PLG_WC_NO_RECIPIENTS">No recipients in the selected role match the chosen membership status.</string>
    <string name="PLG_WC_DOCUMENT_ERROR">The Word document could not be created. Check the selected DOCX template.</string>
    <string name="PLG_WC_DEPENDENCIES_MISSING">The libraries needed for Word export are missing. Run “composer install” in the plugin directory.</string>

@@ -18,7 +18,7 @@ use AdmidioPlugin\WrittenCommunication\RoleSelection;
 final class CorrespondencePreferencesPresenter
 {
     /**
-     * Render and register the form for role restrictions and recipient print order.
+     * Render and register the form for role restrictions, recipient print order and the template folder.
      * @param PreferencesPresenter $page The preferences page that provides the Smarty context.
      * @return string The rendered plugin settings form.
      */
@@ -58,6 +58,9 @@ final class CorrespondencePreferencesPresenter
         ));
         $form->addInput('written_communication_sort_field', $gL10n->get('PLG_WC_SORT_FIELD'),
             $values['written_communication_sort_field']);
+        PluginSettingsPresenter::addDocumentFolderSelect($form, Correspondence::TEMPLATE_FOLDER_SETTING,
+            $gL10n->get('PLG_WC_TEMPLATE_FOLDER'), $values[Correspondence::TEMPLATE_FOLDER_SETTING],
+            array('helpTextId' => 'PLG_WC_TEMPLATE_FOLDER_DESC'));
         $form->addSubmitButton('adm_button_save_' . $panel, $gL10n->get('SYS_SAVE'),
             array('icon' => 'bi-check-lg', 'class' => 'offset-sm-3'));
 

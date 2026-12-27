@@ -2,7 +2,7 @@
 
 namespace AdmidioPlugin\WrittenCommunication;
 
-use Admidio\Documents\Entity\Folder;
+use Admidio\Documents\Service\DocumentsService;
 use Admidio\Infrastructure\Exception;
 use Admidio\Infrastructure\Language;
 use Admidio\Infrastructure\Plugins\LegacyConfig;
@@ -19,6 +19,7 @@ final class Correspondence
 {
     public const ID = 'written-communication';
     public const PREVIOUS_ID = 'written_communications';
+    public const TEMPLATE_FOLDER_SETTING = 'written_communication_template_folder_uuid';
 
     /**
      * Require an authenticated user with access to the enabled plugin.
@@ -55,9 +56,9 @@ final class Correspondence
     }
 
     /**
-     * Find usable templates from the first available source for the current organization.
+     * Find templates from the existing sources and the configured documents folder.
      * @return array<string,string> Template IDs mapped to absolute file paths.
-     * @throws Exception If the template lookup fails for a reason other than folder visibility or absence.
+     * @throws Exception If the template settings, folders or files cannot be read.
      */
     public static function templates(): array
     {
@@ -72,22 +73,8 @@ final class Correspondence
             array($gCurrentOrgId, 'MSWord_Templates', 'DOCUMENTS', 'DOCUMENTS', $gCurrentOrgId)
         )->fetchColumn();
 
-        $templates = array();
-        if ($folder !== false) {
-            $directory = new Folder($gDb);
-            try {
-                $directory->getFolderForDownload($folder);
-                foreach ($directory->getFilesWithProperties() as $file) {
-                    if ($file['fil_exists'] && self::isTemplateFilename($file['fil_name'])) {
-                        $templates[hash('sha256', 'document:' . $file['fil_uuid'])] = $directory->getFullFolderPath() . '/' . $file['fil_name'];
-                    }
-                }
-            } catch (Exception $exception) {
-                if (!in_array($exception->getTranslationId(), array('SYS_FOLDER_NO_RIGHTS', 'SYS_FOLDER_NOT_FOUND'), true)) {
-                    throw $exception;
-                }
-            }
-        }
+        $documents = new DocumentsService($gDb);
+        $templates = $folder === false ? array() : self::documentTemplates($documents, $folder);
         if ($templates === array()) {
             $sharedDirectory = ADMIDIO_PATH . self::sharedTemplateDirectory();
             $sources = array($sharedDirectory);
@@ -106,6 +93,35 @@ final class Correspondence
                 if ($templates !== array()) {
                     break;
                 }
+            }
+        }
+        $pluginSettings = PluginRegistry::get(self::ID)?->getSettingValues() ?? array();
+        $configuredFolder = $pluginSettings[self::TEMPLATE_FOLDER_SETTING] ?? '';
+        if ($configuredFolder !== '' && $configuredFolder !== $folder) {
+            $templates += self::documentTemplates($documents, $configuredFolder);
+        }
+
+        return $templates;
+    }
+
+    /**
+     * Read eligible files directly inside a Documents & Files folder the current user can open.
+     * @param DocumentsService $documents The service that checks organization ownership and folder visibility.
+     * @param string $uuid The UUID of the folder containing the templates.
+     * @return array<string,string> Template IDs mapped to absolute file paths.
+     * @throws Exception If the folder or files cannot be read from the database.
+     */
+    private static function documentTemplates(DocumentsService $documents, string $uuid): array
+    {
+        $directory = $documents->findViewableFolder($uuid);
+        if ($directory === null) {
+            return array();
+        }
+
+        $templates = array();
+        foreach ($directory->getFilesWithProperties() as $file) {
+            if ($file['fil_exists'] && self::isTemplateFilename($file['fil_name'])) {
+                $templates[hash('sha256', 'document:' . $file['fil_uuid'])] = $directory->getFullFolderPath() . '/' . $file['fil_name'];
             }
         }
         return $templates;

@@ -2,7 +2,7 @@
     "id": "written-communication",
     "name": "PLG_WC_CREATE_WRITTEN_COMMUNICATIONS",
     "description": "PLG_WC_DESCRIPTION",
-    "version": "5.0.1",
+    "version": "5.1.0",
     "author": "Fasse",
     "url": "https://www.admidio.org/dokuwiki/doku.php?id=en:plugins:written_communications",
     "icon": "bi-file-earmark-word",
@@ -35,6 +35,12 @@
             "type": "string",
             "default": "",
             "label": "PLG_WC_SORT_FIELD"
+        },
+        "written_communication_template_folder_uuid": {
+            "type": "document-folder",
+            "default": "",
+            "label": "PLG_WC_TEMPLATE_FOLDER",
+            "description": "PLG_WC_TEMPLATE_FOLDER_DESC"
         }
     }
 }

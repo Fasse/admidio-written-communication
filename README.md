@@ -32,6 +32,8 @@ The letter form uses the following sources in order.
 2. The current organization's short-name subfolder, when it contains supported files.
 3. The shared folder, when it contains supported files directly in that folder.
 
+In the plugin settings, choose a **Template folder in Documents & Files** to add another source for the organization. The selector shows the paths of folders you can open. The letter form adds supported files directly in the selected folder and checks folder and file permissions for each user. Choose **None** to clear the selection.
+
 The bundled examples in `letter-templates/` are only used during installation. If no templates are available, place a template or a copy of a bundled example in `adm_my_files/written-communication/`.
 
 To create a template, follow these steps.
@@ -86,7 +88,7 @@ For a local installation test, build the ZIP from the plugin directory after ins
 
 ```sh
 package_dir=$(mktemp -d)
-zip -qr "$package_dir/written-communication-5.0.1.zip" \
+zip -qr "$package_dir/written-communication-5.1.0.zip" \
     plugin.json plugin.php composer.json composer.lock LICENSE README.md \
     db_scripts letter-templates languages modules src templates vendor \
     -x '*/.DS_Store' '*/~$*'
